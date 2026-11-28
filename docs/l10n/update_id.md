@@ -1,4 +1,8 @@
-## Yang baru di 1.4.1
+## 1.5.0
+
+- Perlindungan saat dimulai: kode PIN dan/atau biometrik
+
+## 1.4.1
 
 - Halaman sambutan saat pertama kali dibuka: pilih bahasa, baca Kebijakan Privasi dan Ketentuan Penggunaan
 - Panduan penggunaan: ketukan, tekan lama, geser, dan kombinasi tombol di setiap halaman

@@ -79,10 +79,10 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="0.4.0" date="2026-10-31">
+    <release version="1.5.0" date="2026-11-28">
       <description translatable="no">
         <ul>
-          <li>Visual mode: daily, weekly, overall</li>
+          <li>Biometric and/or pin protection at start</li>
         </ul>
       </description>
     </release>

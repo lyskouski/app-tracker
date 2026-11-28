@@ -1,4 +1,8 @@
-## Noutăți în versiunea 1.4.1
+## 1.5.0
+
+- Protecție la pornire: cod PIN și/sau biometrie
+
+## 1.4.1
 
 - Pagină de bun venit la prima pornire: alege limba, citește Politica de confidențialitate și Termenii de utilizare
 - Ghid de utilizare: atingeri, apăsări lungi, glisări și combinații de taste pentru fiecare pagină

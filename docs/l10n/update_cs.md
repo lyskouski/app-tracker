@@ -1,4 +1,8 @@
-## Novinky ve verzi 1.4.1
+## 1.5.0
+
+- Ochrana při spuštění: PIN kód a/nebo biometrika
+
+## 1.4.1
 
 - Uvítací stránka při prvním spuštění: vyberte jazyk, přečtěte si Zásady ochrany osobních údajů a Podmínky použití
 - Návod k použití: klepnutí, dlouhá stisknutí, přejetí a klávesové zkratky na každé stránce
