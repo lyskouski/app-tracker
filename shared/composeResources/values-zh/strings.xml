@@ -234,4 +234,19 @@
     <string name="guide_event_edit">事件：编辑</string>
     <string name="guide_pomodoro">(+) 按钮：为习惯启动番茄钟</string>
     <string name="guide_sync">底部的“同步”：创建或恢复备份，从其他应用导入习惯</string>
+    <string name="protection">保护</string>
+    <string name="protection_note">应用启动时会要求输入 PIN 码。PIN 码无法找回，请牢记。</string>
+    <string name="pin_set">设置 PIN 码</string>
+    <string name="pin_code">PIN 码</string>
+    <string name="pin_confirm">再次输入 PIN 码</string>
+    <string name="pin_hint">4 到 8 位数字</string>
+    <string name="pin_mismatch">PIN 码不一致</string>
+    <string name="pin_wrong">PIN 码错误</string>
+    <string name="pin_enter">输入 PIN 码</string>
+    <string name="pin_disable">停用 PIN 码</string>
+    <string name="pin_disable_confirm">停用</string>
+    <string name="unlock">解锁</string>
+    <string name="biometrics_use">使用生物识别解锁</string>
+    <string name="biometrics_unlock">生物识别</string>
+    <string name="biometrics_prompt">请确认是您本人</string>
 </resources>

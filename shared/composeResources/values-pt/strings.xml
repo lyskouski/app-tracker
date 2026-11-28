@@ -234,4 +234,19 @@
     <string name="guide_event_edit">Evento: edita o evento</string>
     <string name="guide_pomodoro">Botão (+): inicia um Pomodoro para um hábito</string>
     <string name="guide_sync">Sincronização na parte inferior: cria ou restaura um backup, importa hábitos de outros apps</string>
+    <string name="protection">Proteção</string>
+    <string name="protection_note">O app pede o código PIN ao iniciar. Ele não pode ser recuperado, então memorize-o.</string>
+    <string name="pin_set">Definir código PIN</string>
+    <string name="pin_code">Código PIN</string>
+    <string name="pin_confirm">Repita o código PIN</string>
+    <string name="pin_hint">De 4 a 8 dígitos</string>
+    <string name="pin_mismatch">Os códigos PIN não coincidem</string>
+    <string name="pin_wrong">Código PIN incorreto</string>
+    <string name="pin_enter">Digite o código PIN</string>
+    <string name="pin_disable">Desativar código PIN</string>
+    <string name="pin_disable_confirm">Desativar</string>
+    <string name="unlock">Desbloquear</string>
+    <string name="biometrics_use">Desbloquear com biometria</string>
+    <string name="biometrics_unlock">Biometria</string>
+    <string name="biometrics_prompt">Confirme que é você</string>
 </resources>

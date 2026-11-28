@@ -234,4 +234,19 @@
     <string name="guide_event_edit">Acara: mengeditnya</string>
     <string name="guide_pomodoro">Tombol (+): memulai Pomodoro untuk kebiasaan</string>
     <string name="guide_sync">Sinkronisasi di bawah: membuat atau memulihkan cadangan, mengimpor kebiasaan dari aplikasi lain</string>
+    <string name="protection">Perlindungan</string>
+    <string name="protection_note">Aplikasi meminta kode PIN saat dimulai. Kode ini tidak dapat dipulihkan, jadi ingatlah baik-baik.</string>
+    <string name="pin_set">Atur kode PIN</string>
+    <string name="pin_code">Kode PIN</string>
+    <string name="pin_confirm">Ulangi kode PIN</string>
+    <string name="pin_hint">4 sampai 8 digit</string>
+    <string name="pin_mismatch">Kode PIN tidak cocok</string>
+    <string name="pin_wrong">Kode PIN salah</string>
+    <string name="pin_enter">Masukkan kode PIN</string>
+    <string name="pin_disable">Nonaktifkan kode PIN</string>
+    <string name="pin_disable_confirm">Nonaktifkan</string>
+    <string name="unlock">Buka kunci</string>
+    <string name="biometrics_use">Buka kunci dengan biometrik</string>
+    <string name="biometrics_unlock">Biometrik</string>
+    <string name="biometrics_prompt">Konfirmasi bahwa ini Anda</string>
 </resources>

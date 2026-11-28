@@ -20,6 +20,12 @@ data class AppSettings(
     val sortDirection: SortDirection = SortDirection.DESC,
     val completenessType: CompletenessType = CompletenessType.SYMBOLS,
     val homeView: HomeView = HomeView.OVERALL,
-    /** The Terms of Use and the Privacy Policy are accepted on the first run, see [com.tercad.zwyka.pages.WelcomePage]. */
+    // The Terms of Use and the Privacy Policy are accepted on the first run
     val isTermsAccepted: Boolean = false,
-)
+    // Hash of the PIN code that locks the app on start
+    val pinHash: String? = null,
+    // The lock screen offers the biometric prompt as an alternative to the PIN code
+    val isBiometricsEnabled: Boolean = false,
+) {
+    val isProtected: Boolean get() = pinHash != null
+}

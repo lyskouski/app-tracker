@@ -234,4 +234,19 @@
     <string name="guide_event_edit">Afspraak: bewerkt deze</string>
     <string name="guide_pomodoro">(+)-knop: start een Pomodoro voor een gewoonte</string>
     <string name="guide_sync">Synchronisatie onderaan: maakt of herstelt een back-up, importeert gewoonten uit andere apps</string>
+    <string name="protection">Beveiliging</string>
+    <string name="protection_note">De app vraagt bij het starten om de pincode. Deze kan niet worden hersteld, onthoud hem goed.</string>
+    <string name="pin_set">Pincode instellen</string>
+    <string name="pin_code">Pincode</string>
+    <string name="pin_confirm">Herhaal de pincode</string>
+    <string name="pin_hint">4 tot 8 cijfers</string>
+    <string name="pin_mismatch">Pincodes komen niet overeen</string>
+    <string name="pin_wrong">Onjuiste pincode</string>
+    <string name="pin_enter">Voer de pincode in</string>
+    <string name="pin_disable">Pincode uitschakelen</string>
+    <string name="pin_disable_confirm">Uitschakelen</string>
+    <string name="unlock">Ontgrendelen</string>
+    <string name="biometrics_use">Ontgrendelen met biometrie</string>
+    <string name="biometrics_unlock">Biometrie</string>
+    <string name="biometrics_prompt">Bevestig dat u het bent</string>
 </resources>

@@ -14,6 +14,8 @@ private val reminderScheduler by lazy { IosReminderScheduler() }
 
 private val fileTransfer by lazy { IosFileTransfer() }
 
+private val biometrics by lazy { IosBiometrics() }
+
 fun ViewController() = ComposeUIViewController {
-    App(database = database, reminderScheduler = reminderScheduler, fileTransfer = fileTransfer)
+    App(database = database, reminderScheduler = reminderScheduler, fileTransfer = fileTransfer, biometrics = biometrics)
 }

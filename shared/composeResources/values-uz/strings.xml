@@ -234,4 +234,19 @@
     <string name="guide_event_edit">Tadbir: uni tahrirlaydi</string>
     <string name="guide_pomodoro">(+) tugmasi: odat uchun Pomodoro boshlaydi</string>
     <string name="guide_sync">Pastdagi Sinxronlash: zaxira nusxa yaratadi yoki tiklaydi, boshqa ilovalardan odatlarni import qiladi</string>
+    <string name="protection">Himoya</string>
+    <string name="protection_note">Ilova ishga tushganda PIN kodni so‘raydi. Uni tiklab bo‘lmaydi, shuning uchun eslab qoling.</string>
+    <string name="pin_set">PIN kodni o‘rnatish</string>
+    <string name="pin_code">PIN kod</string>
+    <string name="pin_confirm">PIN kodni takrorlang</string>
+    <string name="pin_hint">4 tadan 8 tagacha raqam</string>
+    <string name="pin_mismatch">PIN kodlar mos kelmadi</string>
+    <string name="pin_wrong">Noto‘g‘ri PIN kod</string>
+    <string name="pin_enter">PIN kodni kiriting</string>
+    <string name="pin_disable">PIN kodni o‘chirish</string>
+    <string name="pin_disable_confirm">O‘chirish</string>
+    <string name="unlock">Qulfdan chiqarish</string>
+    <string name="biometrics_use">Biometriya bilan qulfdan chiqarish</string>
+    <string name="biometrics_unlock">Biometriya</string>
+    <string name="biometrics_prompt">Bu siz ekanligingizni tasdiqlang</string>
 </resources>

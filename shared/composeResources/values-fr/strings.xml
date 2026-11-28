@@ -234,4 +234,19 @@
     <string name="guide_event_edit">Événement : le modifie</string>
     <string name="guide_pomodoro">Bouton (+) : lance un Pomodoro pour une habitude</string>
     <string name="guide_sync">Synchronisation en bas : crée ou restaure une sauvegarde, importe des habitudes d’autres applications</string>
+    <string name="protection">Protection</string>
+    <string name="protection_note">L’application demande le code PIN au démarrage. Il ne peut pas être récupéré, retenez-le bien.</string>
+    <string name="pin_set">Définir le code PIN</string>
+    <string name="pin_code">Code PIN</string>
+    <string name="pin_confirm">Répétez le code PIN</string>
+    <string name="pin_hint">De 4 à 8 chiffres</string>
+    <string name="pin_mismatch">Les codes PIN ne correspondent pas</string>
+    <string name="pin_wrong">Code PIN incorrect</string>
+    <string name="pin_enter">Saisissez le code PIN</string>
+    <string name="pin_disable">Désactiver le code PIN</string>
+    <string name="pin_disable_confirm">Désactiver</string>
+    <string name="unlock">Déverrouiller</string>
+    <string name="biometrics_use">Déverrouiller par biométrie</string>
+    <string name="biometrics_unlock">Biométrie</string>
+    <string name="biometrics_prompt">Confirmez votre identité</string>
 </resources>

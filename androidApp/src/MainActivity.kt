@@ -14,8 +14,14 @@ class MainActivity : ComponentActivity() {
         val database = AppDatabase.get(this)
         val reminderScheduler = AndroidReminderScheduler(this)
         val fileTransfer = AndroidFileTransfer(this)
+        val biometrics = AndroidBiometrics(this)
         setContent {
-            App(database = database, reminderScheduler = reminderScheduler, fileTransfer = fileTransfer)
+            App(
+                database = database,
+                reminderScheduler = reminderScheduler,
+                fileTransfer = fileTransfer,
+                biometrics = biometrics,
+            )
         }
     }
 }

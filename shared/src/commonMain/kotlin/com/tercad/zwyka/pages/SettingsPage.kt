@@ -24,6 +24,30 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CancellationException
+import com.tercad.zwyka.components.PinConfirmDialog
+import com.tercad.zwyka.components.PinSetupDialog
+import com.tercad.zwyka.core.security.LocalBiometrics
+import com.tercad.zwyka.core.security.hashPin
+import com.tercad.zwyka.core.security.verifyPin
+import com.tercad.zwyka.resources.biometrics_prompt
+import com.tercad.zwyka.resources.biometrics_use
+import com.tercad.zwyka.resources.cancel
+import com.tercad.zwyka.resources.pin_disable
+import com.tercad.zwyka.resources.pin_disable_confirm
+import com.tercad.zwyka.resources.pin_set
+import com.tercad.zwyka.resources.protection
+import com.tercad.zwyka.resources.protection_note
+import com.tercad.zwyka.widgets.SwitchRow
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -60,6 +84,83 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+private fun ProtectionSection(settingsStore: AppSettingsStore) {
+    val scope = rememberCoroutineScope()
+    val biometrics = LocalBiometrics.current
+    val isBiometricsAvailable = remember(biometrics) { biometrics.isAvailable() }
+    val settings = settingsStore.current
+    var isSettingPin by remember { mutableStateOf(false) }
+    var isDisabling by remember { mutableStateOf(false) }
+    val promptTitle = stringResource(Res.string.biometrics_prompt)
+    val cancel = stringResource(Res.string.cancel)
+
+    Heading(
+        text = stringResource(Res.string.protection),
+        modifier = Modifier.padding(top = 8.dp),
+        style = MaterialTheme.typography.titleMedium,
+    )
+    Text(stringResource(Res.string.protection_note), color = currentColorScheme().onSurface)
+
+    val pinHash = settings.pinHash
+    if (pinHash == null) {
+        OutlinedButton(onClick = { isSettingPin = true }, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Filled.Lock, contentDescription = null)
+            Text(stringResource(Res.string.pin_set), modifier = Modifier.padding(start = 8.dp))
+        }
+    } else {
+        if (isBiometricsAvailable) {
+            SwitchRow(
+                checked = settings.isBiometricsEnabled,
+                onCheckedChange = { enable ->
+                    scope.launch {
+                        try {
+                            if (enable && !biometrics.authenticate(promptTitle, cancel)) return@launch
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            return@launch
+                        }
+                        settingsStore.update(settingsStore.current.copy(isBiometricsEnabled = enable))
+                    }
+                },
+                label = stringResource(Res.string.biometrics_use),
+            )
+        }
+        OutlinedButton(onClick = { isDisabling = true }, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Filled.LockOpen, contentDescription = null)
+            Text(stringResource(Res.string.pin_disable), modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+
+    if (isSettingPin) {
+        PinSetupDialog(
+            onDismiss = { isSettingPin = false },
+            onSave = { pin ->
+                isSettingPin = false
+                settingsStore.isUnlocked = true
+                scope.launch {
+                    settingsStore.update(settingsStore.current.copy(pinHash = hashPin(pin), isBiometricsEnabled = false))
+                }
+            },
+        )
+    }
+    if (isDisabling && pinHash != null) {
+        PinConfirmDialog(
+            title = stringResource(Res.string.pin_disable),
+            confirmText = stringResource(Res.string.pin_disable_confirm),
+            verify = { verifyPin(it, pinHash) },
+            onDismiss = { isDisabling = false },
+            onConfirmed = {
+                isDisabling = false
+                scope.launch {
+                    settingsStore.update(settingsStore.current.copy(pinHash = null, isBiometricsEnabled = false))
+                }
+            },
+        )
+    }
+}
 
 class SettingsPage(
     private val settingsStore: AppSettingsStore,
@@ -188,6 +289,7 @@ class SettingsPage(
                 },
             )
 
+            ProtectionSection(settingsStore)
         }
         }
     }

@@ -30,6 +30,7 @@ import com.tercad.zwyka.core.repository.HabitRepository
 import com.tercad.zwyka.core.repository.HabitTimeRepository
 import com.tercad.zwyka.core.repository.IntentRepository
 import com.tercad.zwyka.core.repository.SettingsRepository
+import com.tercad.zwyka.core.service.PROTECTION_KEY_PREFIX
 
 /*
  * SQLDelight storage of the business logic.
@@ -322,7 +323,7 @@ class SqlBackupRepository(private val database: Database) : BackupRepository {
                 ),
             )
         }
-        queries.selectAllSettings().awaitAsList().forEach {
+        queries.selectAllSettings().awaitAsList().filterNot { it.key.startsWith(PROTECTION_KEY_PREFIX) }.forEach {
             add(sqlInsert("Setting", listOf("key" to it.key, "value" to it.value_)))
         }
     }.joinToString(separator = "\n", postfix = "\n")
@@ -333,10 +334,12 @@ class SqlBackupRepository(private val database: Database) : BackupRepository {
         require(inserts.isNotEmpty()) { "The backup has no data" }
         var restored = 0L
         database.transaction {
+            // The protection of this device is kept, whatever the backup holds.
+            val protection = queries.selectAllSettings().awaitAsList().filter { it.key.startsWith(PROTECTION_KEY_PREFIX) }
             clear()
-            inserts.forEach { insert ->
-                restored += insert.execute()
-            }
+            inserts.filterNot { it.table == "Setting" && (it.values["key"] as? String).orEmpty().startsWith(PROTECTION_KEY_PREFIX) }
+                .forEach { insert -> restored += insert.execute() }
+            protection.forEach { queries.upsertSetting(it.key, it.value_) }
         }
         return restored.toInt()
     }

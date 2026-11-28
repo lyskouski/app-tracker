@@ -64,6 +64,24 @@ class SqlBackupRepositoryTest {
     }
 
     @Test
+    fun protectionStaysOnDevice() = runTest {
+        val source = database()
+        SqlSettingsRepository(source).put("protection_pin", "source")
+        val sql = SqlBackupRepository(source).export()
+        assertTrue("protection_" !in sql)
+
+        val target = database()
+        val settings = SqlSettingsRepository(target)
+        settings.put("protection_pin", "target")
+        SqlBackupRepository(target).restore(
+            sql + "INSERT IGNORE INTO Setting (key, value) VALUES ('protection_biometrics', 'true');\n",
+        )
+
+        assertEquals("target", settings.getAll()["protection_pin"])
+        assertEquals(null, settings.getAll()["protection_biometrics"])
+    }
+
+    @Test
     fun brokenFileKeepsStoredData() = runTest {
         val database = database()
         val backup = SqlBackupRepository(database)

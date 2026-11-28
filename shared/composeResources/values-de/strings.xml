@@ -234,4 +234,19 @@
     <string name="guide_event_edit">Termin: bearbeitet ihn</string>
     <string name="guide_pomodoro">(+)-Schaltfläche: startet ein Pomodoro für eine Gewohnheit</string>
     <string name="guide_sync">„Synchronisierung“ unten: erstellt eine Sicherung oder stellt sie wieder her, importiert Gewohnheiten aus anderen Apps</string>
+    <string name="protection">Schutz</string>
+    <string name="protection_note">Die App fragt beim Start nach dem PIN-Code. Er kann nicht wiederhergestellt werden, merken Sie ihn sich gut.</string>
+    <string name="pin_set">PIN-Code festlegen</string>
+    <string name="pin_code">PIN-Code</string>
+    <string name="pin_confirm">PIN-Code wiederholen</string>
+    <string name="pin_hint">4 bis 8 Ziffern</string>
+    <string name="pin_mismatch">PIN-Codes stimmen nicht überein</string>
+    <string name="pin_wrong">Falscher PIN-Code</string>
+    <string name="pin_enter">PIN-Code eingeben</string>
+    <string name="pin_disable">PIN-Code deaktivieren</string>
+    <string name="pin_disable_confirm">Deaktivieren</string>
+    <string name="unlock">Entsperren</string>
+    <string name="biometrics_use">Mit Biometrie entsperren</string>
+    <string name="biometrics_unlock">Biometrie</string>
+    <string name="biometrics_prompt">Bestätigen Sie, dass Sie es sind</string>
 </resources>

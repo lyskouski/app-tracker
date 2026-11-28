@@ -234,4 +234,19 @@
     <string name="guide_event_edit">일정: 편집합니다</string>
     <string name="guide_pomodoro">(+) 버튼: 습관의 뽀모도로를 시작합니다</string>
     <string name="guide_sync">하단의 동기화: 백업을 만들거나 복원하고, 다른 앱에서 습관을 가져옵니다</string>
+    <string name="protection">보호</string>
+    <string name="protection_note">앱이 시작할 때 PIN 코드를 요청합니다. 복구할 수 없으니 꼭 기억하세요.</string>
+    <string name="pin_set">PIN 코드 설정</string>
+    <string name="pin_code">PIN 코드</string>
+    <string name="pin_confirm">PIN 코드 다시 입력</string>
+    <string name="pin_hint">4~8자리 숫자</string>
+    <string name="pin_mismatch">PIN 코드가 일치하지 않습니다</string>
+    <string name="pin_wrong">잘못된 PIN 코드</string>
+    <string name="pin_enter">PIN 코드 입력</string>
+    <string name="pin_disable">PIN 코드 사용 안 함</string>
+    <string name="pin_disable_confirm">사용 안 함</string>
+    <string name="unlock">잠금 해제</string>
+    <string name="biometrics_use">생체 인식으로 잠금 해제</string>
+    <string name="biometrics_unlock">생체 인식</string>
+    <string name="biometrics_prompt">본인임을 확인하세요</string>
 </resources>

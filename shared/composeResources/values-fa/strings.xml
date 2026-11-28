@@ -234,4 +234,19 @@
     <string name="guide_event_edit">رویداد: آن را ویرایش می‌کند</string>
     <string name="guide_pomodoro">دکمهٔ (+): یک پومودورو برای عادت شروع می‌کند</string>
     <string name="guide_sync">همگام‌سازی در پایین: نسخهٔ پشتیبان ایجاد یا بازیابی می‌کند، عادت‌ها را از برنامه‌های دیگر وارد می‌کند</string>
+    <string name="protection">محافظت</string>
+    <string name="protection_note">برنامه هنگام شروع کد PIN را می‌پرسد. این کد قابل بازیابی نیست، پس آن را به خاطر بسپارید.</string>
+    <string name="pin_set">تنظیم کد PIN</string>
+    <string name="pin_code">کد PIN</string>
+    <string name="pin_confirm">کد PIN را تکرار کنید</string>
+    <string name="pin_hint">از ۴ تا ۸ رقم</string>
+    <string name="pin_mismatch">کدهای PIN یکسان نیستند</string>
+    <string name="pin_wrong">کد PIN اشتباه است</string>
+    <string name="pin_enter">کد PIN را وارد کنید</string>
+    <string name="pin_disable">غیرفعال کردن کد PIN</string>
+    <string name="pin_disable_confirm">غیرفعال کردن</string>
+    <string name="unlock">باز کردن قفل</string>
+    <string name="biometrics_use">باز کردن قفل با بیومتریک</string>
+    <string name="biometrics_unlock">بیومتریک</string>
+    <string name="biometrics_prompt">تأیید کنید که خودتان هستید</string>
 </resources>

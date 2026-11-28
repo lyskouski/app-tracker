@@ -28,6 +28,9 @@ import com.tercad.zwyka.core.files.LocalFileTransfer
 import com.tercad.zwyka.core.files.NoFileTransfer
 import com.tercad.zwyka.core.notifications.NoReminderScheduler
 import com.tercad.zwyka.core.notifications.ReminderScheduler
+import com.tercad.zwyka.core.security.Biometrics
+import com.tercad.zwyka.core.security.LocalBiometrics
+import com.tercad.zwyka.core.security.NoBiometrics
 import com.tercad.zwyka.infrastructures.Database
 import com.tercad.zwyka.infrastructures.createServices
 import com.tercad.zwyka.defines.ColorSchemeDark
@@ -35,6 +38,7 @@ import com.tercad.zwyka.defines.ColorSchemeLight
 import com.tercad.zwyka.defines.LocalColorScheme
 import com.tercad.zwyka.defines.ThemeMode
 import com.tercad.zwyka.pages.HomePage
+import com.tercad.zwyka.pages.LockScreen
 import com.tercad.zwyka.pages.SettingsPage
 import com.tercad.zwyka.pages.SyncPage
 import com.tercad.zwyka.pages.WelcomePage
@@ -49,6 +53,7 @@ fun App(
     initializeDatabase: suspend () -> Unit = {},
     reminderScheduler: ReminderScheduler = NoReminderScheduler,
     fileTransfer: FileTransfer = NoFileTransfer,
+    biometrics: Biometrics = NoBiometrics,
 ) {
     val systemDark = isSystemInDarkTheme()
 
@@ -82,10 +87,16 @@ fun App(
         LocalColorScheme provides colorScheme,
         LocalAppLocale provides settingsStore.current.language,
         LocalFileTransfer provides fileTransfer,
+        LocalBiometrics provides biometrics,
     ) {
         // Accepted terms replace the welcome page by the home page.
         key(settingsStore.current.language, settingsStore.current.isTermsAccepted) {
             MaterialTheme(colorScheme = colorScheme, shapes = AppShapes) {
+                // A set PIN code locks the app until it (or biometrics) is confirmed.
+                if (settingsStore.current.isProtected && !settingsStore.isUnlocked) {
+                    LockScreen(settingsStore)
+                    return@MaterialTheme
+                }
                 val screens = remember {
                     if (!settingsStore.current.isTermsAccepted) return@remember listOf(WelcomePage(settingsStore))
                     val home = HomePage(services, initializeDatabase, settingsStore)

@@ -234,4 +234,19 @@
     <string name="guide_event_edit">მოვლენა: არედაქტირებს მას</string>
     <string name="guide_pomodoro">ღილაკი (+): იწყებს პომოდოროს ჩვევისთვის</string>
     <string name="guide_sync">„სინქრონიზაცია“ ქვემოთ: ქმნის ან აღადგენს სარეზერვო ასლს, აიმპორტებს ჩვევებს სხვა აპებიდან</string>
+    <string name="protection">დაცვა</string>
+    <string name="protection_note">აპი გაშვებისას PIN კოდს ითხოვს. მისი აღდგენა შეუძლებელია, ამიტომ დაიმახსოვრეთ.</string>
+    <string name="pin_set">PIN კოდის დაყენება</string>
+    <string name="pin_code">PIN კოდი</string>
+    <string name="pin_confirm">გაიმეორეთ PIN კოდი</string>
+    <string name="pin_hint">4-დან 8 ციფრამდე</string>
+    <string name="pin_mismatch">PIN კოდები არ ემთხვევა</string>
+    <string name="pin_wrong">არასწორი PIN კოდი</string>
+    <string name="pin_enter">შეიყვანეთ PIN კოდი</string>
+    <string name="pin_disable">PIN კოდის გამორთვა</string>
+    <string name="pin_disable_confirm">გამორთვა</string>
+    <string name="unlock">განბლოკვა</string>
+    <string name="biometrics_use">ბიომეტრიით განბლოკვა</string>
+    <string name="biometrics_unlock">ბიომეტრია</string>
+    <string name="biometrics_prompt">დაადასტურეთ, რომ ეს თქვენ ხართ</string>
 </resources>
