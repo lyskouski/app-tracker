@@ -72,6 +72,12 @@ CREATE TABLE Goal (
     FOREIGN KEY (groupId) REFERENCES GoalGroup(id)
 );
 
+CREATE TABLE CheckIn (
+    date TEXT NOT NULL PRIMARY KEY,
+    mood INTEGER,
+    sleep INTEGER
+);
+
 CREATE TABLE Setting (
     key TEXT NOT NULL PRIMARY KEY,
     value TEXT NOT NULL
@@ -265,6 +271,16 @@ deleteHabitTimesForHabit:
 DELETE FROM HabitTime
 WHERE habitId = ?;
 
+selectCheckInsForDateRange:
+SELECT *
+FROM CheckIn
+WHERE date BETWEEN ? AND ?
+ORDER BY date;
+
+upsertCheckIn:
+INSERT OR REPLACE INTO CheckIn(date, mood, sleep)
+VALUES (?, ?, ?);
+
 -- Backup: every stored row, and inserts keeping the ids that skip existing rows.
 selectAllDayStates:
 SELECT *
@@ -310,6 +326,15 @@ importGoal:
 INSERT OR IGNORE INTO Goal(id, groupId, title, description, isFinished, createdAt)
 VALUES (?, ?, ?, ?, ?, ?);
 
+selectAllCheckIns:
+SELECT *
+FROM CheckIn
+ORDER BY date;
+
+importCheckIn:
+INSERT OR IGNORE INTO CheckIn(date, mood, sleep)
+VALUES (?, ?, ?);
+
 importSetting:
 INSERT OR IGNORE INTO Setting(key, value)
 VALUES (?, ?);
@@ -337,6 +362,9 @@ DELETE FROM Intent;
 
 deleteAllHabits:
 DELETE FROM Habit;
+
+deleteAllCheckIns:
+DELETE FROM CheckIn;
 
 deleteAllSettings:
 DELETE FROM Setting;

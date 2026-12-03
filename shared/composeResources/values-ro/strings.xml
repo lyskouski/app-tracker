@@ -249,4 +249,18 @@
     <string name="biometrics_use">Deblochează cu biometrie</string>
     <string name="biometrics_unlock">Biometrie</string>
     <string name="biometrics_prompt">Confirmați că sunteți dvs.</string>
+    <string name="check_in_mood">Cum vă simțiți astăzi?</string>
+    <string name="check_in_sleep">Câte ore ați dormit azi-noapte?</string>
+    <string name="check_in_stop">Opriți aceste întrebări</string>
+    <string name="check_in_skip">Omiteți</string>
+    <string name="check_in_enabled">Întreabă despre dispoziție și somn la pornire</string>
+    <string name="metrics_mood">Dispoziție</string>
+    <string name="metrics_sleep">Somn</string>
+    <string-array name="moods">
+        <item>Groaznic</item>
+        <item>Rău</item>
+        <item>Așa și așa</item>
+        <item>Bine</item>
+        <item>Excelent</item>
+    </string-array>
 </resources>

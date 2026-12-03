@@ -249,4 +249,18 @@
     <string name="biometrics_use">Розблоковувати біометрією</string>
     <string name="biometrics_unlock">Біометрія</string>
     <string name="biometrics_prompt">Підтвердьте, що це ви</string>
+    <string name="check_in_mood">Як ви почуваєтеся сьогодні?</string>
+    <string name="check_in_sleep">Скільки годин ви спали минулої ночі?</string>
+    <string name="check_in_stop">Зупинити ці опитування</string>
+    <string name="check_in_skip">Пропустити</string>
+    <string name="check_in_enabled">Питати про настрій і сон під час запуску</string>
+    <string name="metrics_mood">Настрій</string>
+    <string name="metrics_sleep">Сон</string>
+    <string-array name="moods">
+        <item>Жахливо</item>
+        <item>Погано</item>
+        <item>Нормально</item>
+        <item>Добре</item>
+        <item>Чудово</item>
+    </string-array>
 </resources>

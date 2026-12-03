@@ -249,4 +249,18 @@
     <string name="biometrics_use">ბიომეტრიით განბლოკვა</string>
     <string name="biometrics_unlock">ბიომეტრია</string>
     <string name="biometrics_prompt">დაადასტურეთ, რომ ეს თქვენ ხართ</string>
+    <string name="check_in_mood">როგორ გრძნობთ თავს დღეს?</string>
+    <string name="check_in_sleep">რამდენი საათი გეძინათ წუხელ?</string>
+    <string name="check_in_stop">ამ კითხვების შეწყვეტა</string>
+    <string name="check_in_skip">გამოტოვება</string>
+    <string name="check_in_enabled">გაშვებისას განწყობასა და ძილზე კითხვა</string>
+    <string name="metrics_mood">განწყობა</string>
+    <string name="metrics_sleep">ძილი</string>
+    <string-array name="moods">
+        <item>საშინლად</item>
+        <item>ცუდად</item>
+        <item>ნორმალურად</item>
+        <item>კარგად</item>
+        <item>შესანიშნავად</item>
+    </string-array>
 </resources>

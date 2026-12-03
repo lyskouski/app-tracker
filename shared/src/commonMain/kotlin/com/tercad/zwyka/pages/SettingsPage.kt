@@ -42,6 +42,7 @@ import com.tercad.zwyka.core.security.verifyPin
 import com.tercad.zwyka.resources.biometrics_prompt
 import com.tercad.zwyka.resources.biometrics_use
 import com.tercad.zwyka.resources.cancel
+import com.tercad.zwyka.resources.check_in_enabled
 import com.tercad.zwyka.resources.pin_disable
 import com.tercad.zwyka.resources.pin_disable_confirm
 import com.tercad.zwyka.resources.pin_set
@@ -287,6 +288,14 @@ class SettingsPage(
                         settingsStore.update(settings.copy(completenessType = completenessTypeOptions[index]))
                     }
                 },
+            )
+
+            SwitchRow(
+                checked = settings.isCheckInEnabled,
+                onCheckedChange = { enable ->
+                    scope.launch { settingsStore.update(settingsStore.current.copy(isCheckInEnabled = enable)) }
+                },
+                label = stringResource(Res.string.check_in_enabled),
             )
 
             ProtectionSection(settingsStore)

@@ -18,6 +18,7 @@ private const val SORT_DIRECTION_KEY = "sort_direction"
 private const val COMPLETENESS_TYPE_KEY = "completeness_type"
 private const val HOME_VIEW_KEY = "home_view"
 private const val TERMS_ACCEPTED_KEY = "terms_accepted"
+private const val CHECK_IN_KEY = "check_in"
 private const val PIN_HASH_KEY = PROTECTION_KEY_PREFIX + "pin"
 private const val BIOMETRICS_KEY = PROTECTION_KEY_PREFIX + "biometrics"
 
@@ -40,6 +41,7 @@ class SettingsService(
             completenessType = values[COMPLETENESS_TYPE_KEY].toEnum(defaults.completenessType),
             homeView = values[HOME_VIEW_KEY].toEnum(defaults.homeView),
             isTermsAccepted = values[TERMS_ACCEPTED_KEY].toBoolean(),
+            isCheckInEnabled = values[CHECK_IN_KEY]?.toBoolean() ?: defaults.isCheckInEnabled,
             pinHash = values[PIN_HASH_KEY],
             isBiometricsEnabled = values[PIN_HASH_KEY] != null && values[BIOMETRICS_KEY].toBoolean(),
         )
@@ -56,6 +58,7 @@ class SettingsService(
         settings.put(COMPLETENESS_TYPE_KEY, value.completenessType.name)
         settings.put(HOME_VIEW_KEY, value.homeView.name)
         settings.put(TERMS_ACCEPTED_KEY, value.isTermsAccepted.toString())
+        settings.put(CHECK_IN_KEY, value.isCheckInEnabled.toString())
         val pinHash = value.pinHash
         if (pinHash == null) {
             settings.remove(PIN_HASH_KEY)

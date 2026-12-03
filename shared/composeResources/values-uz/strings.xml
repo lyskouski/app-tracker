@@ -249,4 +249,18 @@
     <string name="biometrics_use">Biometriya bilan qulfdan chiqarish</string>
     <string name="biometrics_unlock">Biometriya</string>
     <string name="biometrics_prompt">Bu siz ekanligingizni tasdiqlang</string>
+    <string name="check_in_mood">Bugun o‘zingizni qanday his qilyapsiz?</string>
+    <string name="check_in_sleep">Kecha tunda necha soat uxladingiz?</string>
+    <string name="check_in_stop">Bu so‘rovlarni to‘xtatish</string>
+    <string name="check_in_skip">O‘tkazib yuborish</string>
+    <string name="check_in_enabled">Ishga tushganda kayfiyat va uyqu haqida so‘rash</string>
+    <string name="metrics_mood">Kayfiyat</string>
+    <string name="metrics_sleep">Uyqu</string>
+    <string-array name="moods">
+        <item>Juda yomon</item>
+        <item>Yomon</item>
+        <item>O‘rtacha</item>
+        <item>Yaxshi</item>
+        <item>A’lo</item>
+    </string-array>
 </resources>

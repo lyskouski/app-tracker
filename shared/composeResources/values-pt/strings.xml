@@ -249,4 +249,18 @@
     <string name="biometrics_use">Desbloquear com biometria</string>
     <string name="biometrics_unlock">Biometria</string>
     <string name="biometrics_prompt">Confirme que é você</string>
+    <string name="check_in_mood">Como você está se sentindo hoje?</string>
+    <string name="check_in_sleep">Quantas horas você dormiu ontem à noite?</string>
+    <string name="check_in_stop">Parar estas perguntas</string>
+    <string name="check_in_skip">Pular</string>
+    <string name="check_in_enabled">Perguntar sobre humor e sono ao iniciar</string>
+    <string name="metrics_mood">Humor</string>
+    <string name="metrics_sleep">Sono</string>
+    <string-array name="moods">
+        <item>Péssimo</item>
+        <item>Mal</item>
+        <item>Mais ou menos</item>
+        <item>Bem</item>
+        <item>Ótimo</item>
+    </string-array>
 </resources>

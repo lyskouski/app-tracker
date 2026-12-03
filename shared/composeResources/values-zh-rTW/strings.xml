@@ -249,4 +249,18 @@
     <string name="biometrics_use">使用生物辨識解鎖</string>
     <string name="biometrics_unlock">生物辨識</string>
     <string name="biometrics_prompt">請確認是您本人</string>
+    <string name="check_in_mood">你今天感覺如何？</string>
+    <string name="check_in_sleep">你昨晚睡了幾個小時？</string>
+    <string name="check_in_stop">停止這些詢問</string>
+    <string name="check_in_skip">略過</string>
+    <string name="check_in_enabled">啟動時詢問心情和睡眠</string>
+    <string name="metrics_mood">心情</string>
+    <string name="metrics_sleep">睡眠</string>
+    <string-array name="moods">
+        <item>很糟</item>
+        <item>不好</item>
+        <item>普通</item>
+        <item>不錯</item>
+        <item>很棒</item>
+    </string-array>
 </resources>

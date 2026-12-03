@@ -26,6 +26,8 @@ data class AppSettings(
     val pinHash: String? = null,
     // The lock screen offers the biometric prompt as an alternative to the PIN code
     val isBiometricsEnabled: Boolean = false,
+    // The daily check-in (mood and sleep) is asked on start
+    val isCheckInEnabled: Boolean = true,
 ) {
     val isProtected: Boolean get() = pinHash != null
 }

@@ -249,4 +249,18 @@
     <string name="biometrics_use">Ontgrendelen met biometrie</string>
     <string name="biometrics_unlock">Biometrie</string>
     <string name="biometrics_prompt">Bevestig dat u het bent</string>
+    <string name="check_in_mood">Hoe voelt u zich vandaag?</string>
+    <string name="check_in_sleep">Hoeveel uur hebt u afgelopen nacht geslapen?</string>
+    <string name="check_in_stop">Stoppen met deze vragen</string>
+    <string name="check_in_skip">Overslaan</string>
+    <string name="check_in_enabled">Bij het starten naar stemming en slaap vragen</string>
+    <string name="metrics_mood">Stemming</string>
+    <string name="metrics_sleep">Slaap</string>
+    <string-array name="moods">
+        <item>Vreselijk</item>
+        <item>Slecht</item>
+        <item>Gaat wel</item>
+        <item>Goed</item>
+        <item>Geweldig</item>
+    </string-array>
 </resources>

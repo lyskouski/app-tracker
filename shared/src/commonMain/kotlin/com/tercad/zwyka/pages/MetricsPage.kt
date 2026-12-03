@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -40,6 +42,8 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 import com.tercad.zwyka.components.ProgressCalendar
+import com.tercad.zwyka.core.model.CHECK_IN_SCALE
+import com.tercad.zwyka.core.model.CheckIn
 import com.tercad.zwyka.core.model.DayState
 import com.tercad.zwyka.core.model.Habit
 import com.tercad.zwyka.core.progress.calculateProgressHistory
@@ -51,6 +55,8 @@ import com.tercad.zwyka.resources.Res
 import com.tercad.zwyka.resources.metrics
 import com.tercad.zwyka.resources.metrics_completion
 import com.tercad.zwyka.resources.metrics_days
+import com.tercad.zwyka.resources.metrics_mood
+import com.tercad.zwyka.resources.metrics_sleep
 import com.tercad.zwyka.resources.months_short
 import com.tercad.zwyka.widgets.BottomBar
 import com.tercad.zwyka.widgets.BottomBarBackButton
@@ -63,6 +69,7 @@ private const val METRICS_DAYS = 66
 class MetricsPage(
     private val habits: List<Habit>,
     private val dayStates: List<DayState>,
+    private val checkIns: List<CheckIn>,
     private val today: LocalDate,
     private val weekStart: WeekStart,
 ) : Screen {
@@ -102,9 +109,13 @@ class MetricsPage(
                     calculateProgressHistory(habits, marks, dates)
                 }
 
+                val checkInsByDate = remember(checkIns) { checkIns.associateBy { it.date } }
+
                 ProgressGraph(
                     dates = dates,
                     progress = progress,
+                    moods = dates.map { checkInsByDate[it]?.mood },
+                    sleeps = dates.map { checkInsByDate[it]?.sleep },
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
@@ -125,17 +136,21 @@ class MetricsPage(
 }
 
 /*
- * Line graph of the daily progress.
+ * Line graph of the daily progress, with the answers of the daily check-in (when there are any)
+ * on the right axis: its 5 points are on the 0, 25, 50, 75 and 100% grid lines.
  *
- *     ^ Completion, %
- *     |      •
- *     |   •     •
- *     +--------------> Days
+ *     ^ Completion, %     Mood  Sleep ^
+ *     |      •                        | 5
+ *     |   •     •                     | 3
+ *     +-------------------------------+ 1
+ *                                  Days
  */
 @Composable
 private fun ProgressGraph(
     dates: List<String>,
     progress: List<Float?>,
+    moods: List<Int?>,
+    sleeps: List<Int?>,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = currentColorScheme()
@@ -143,17 +158,30 @@ private fun ProgressGraph(
     val gridColor = colorScheme.outlineVariant
     val labelColor = colorScheme.onSurfaceVariant
     val lineColor = colorScheme.primary
+    // Contrast of at least 3:1 to the surface (WCAG 1.4.11)
+    // The lines differ by dashes as well (WCAG 1.4.1)
+    val isDark = colorScheme.surface.luminance() < 0.5f
+    val moodColor = if (isDark) Color(0xFFFFA726) else Color(0xFFEF6C00)
+    val sleepColor = if (isDark) Color(0xFF26A69A) else Color(0xFF00695C)
+    val hasCheckIns = moods.any { it != null } || sleeps.any { it != null }
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
     val titleStyle = MaterialTheme.typography.labelMedium.copy(color = axisColor)
     val textMeasurer = rememberTextMeasurer()
     val monthNames = stringArrayResource(Res.array.months_short)
     val daysTitle = stringResource(Res.string.metrics_days)
     val completionTitle = stringResource(Res.string.metrics_completion)
+    val moodTitle = stringResource(Res.string.metrics_mood)
+    val sleepTitle = stringResource(Res.string.metrics_sleep)
     val dayLabels = remember(dates, monthNames) {
         dates.map { DateFormat.DD_MMM.format(it, monthNames) }
     }
-    val description = dates.zip(progress)
-        .joinToString { (date, value) -> "$date: ${value?.let { "${(it * 100).roundToInt()}%" } ?: "-"}" }
+    val description = dates.indices.joinToString { index ->
+        buildString {
+            append("${dates[index]}: ${progress[index]?.let { "${(it * 100).roundToInt()}%" } ?: "-"}")
+            moods[index]?.let { append(", $moodTitle $it/$CHECK_IN_SCALE") }
+            sleeps[index]?.let { append(", $sleepTitle $it/$CHECK_IN_SCALE") }
+        }
+    }
 
     Canvas(
         modifier = modifier.semantics { contentDescription = description },
@@ -164,14 +192,15 @@ private fun ProgressGraph(
         val percentLabelWidth = textMeasurer.measure("100%", labelStyle).size.width
         val dayLabelHeight = textMeasurer.measure(dayLabels.first(), labelStyle).size.height
         val titleHeight = textMeasurer.measure(completionTitle, titleStyle).size.height
+        val scaleLabelWidth = if (hasCheckIns) textMeasurer.measure("$CHECK_IN_SCALE", labelStyle).size.width else 0
 
-        // Axes origin and the arrow tips.
+        // Axes origin and the arrow tips; the right axis (if any) ends the days axis
         val originX = percentLabelWidth + gap * 2
         val originY = size.height - dayLabelHeight - tickSize - gap * 2 - titleHeight
         val topY = titleHeight + gap
-        val rightX = size.width
+        val rightX = if (hasCheckIns) size.width - scaleLabelWidth - gap * 2 else size.width
 
-        // Plot area keeps a margin from the arrow tips.
+        // Plot area keeps a margin from the arrow tips
         val plotLeft = originX + gap * 2
         val plotRight = rightX - arrowSize * 3
         val plotTop = topY + arrowSize * 3
@@ -218,11 +247,24 @@ private fun ProgressGraph(
             freeRight = left - gap
         }
 
-        // Axes with arrows.
-        drawArrow(axisColor, Offset(originX, originY), Offset(rightX, originY), arrowSize)
+        // Axes with arrows
+        if (hasCheckIns) {
+            drawLine(axisColor, Offset(originX, originY), Offset(rightX, originY), 1.5.dp.toPx())
+            drawArrow(axisColor, Offset(rightX, originY), Offset(rightX, topY), arrowSize)
+            // Check-in scale: 1 .. 5 on the grid lines
+            for (point in 1..CHECK_IN_SCALE) {
+                val label = textMeasurer.measure("$point", labelStyle)
+                drawText(
+                    label,
+                    topLeft = Offset(rightX + gap * 2, yOf(scaleValue(point)) - label.size.height / 2),
+                )
+            }
+        } else {
+            drawArrow(axisColor, Offset(originX, originY), Offset(rightX, originY), arrowSize)
+        }
         drawArrow(axisColor, Offset(originX, originY), Offset(originX, topY), arrowSize)
 
-        // Axis titles next to the arrow tips.
+        // Axis titles next to the arrow tips
         val daysLabel = textMeasurer.measure(daysTitle, titleStyle)
         drawText(
             daysLabel,
@@ -235,8 +277,16 @@ private fun ProgressGraph(
             textMeasurer.measure(completionTitle, titleStyle),
             topLeft = Offset(originX + gap * 2, 0f),
         )
+        // Legend of the check-in lines next to the right arrow tip, in the colors of the lines
+        if (hasCheckIns) {
+            val sleepLabel = textMeasurer.measure(sleepTitle, titleStyle.copy(color = sleepColor))
+            val moodLabel = textMeasurer.measure(moodTitle, titleStyle.copy(color = moodColor))
+            val sleepLeft = rightX - gap * 2 - sleepLabel.size.width
+            drawText(sleepLabel, topLeft = Offset(sleepLeft, 0f))
+            drawText(moodLabel, topLeft = Offset(sleepLeft - gap * 3 - moodLabel.size.width, 0f))
+        }
 
-        // Progress line, broken on days without applicable habits.
+        // Progress line, broken on days without applicable habits
         val stroke = 2.dp.toPx()
         var line: Path? = null
         progress.forEachIndexed { index, value ->
@@ -252,8 +302,34 @@ private fun ProgressGraph(
             drawCircle(lineColor, radius = stroke * 1.25f, center = point)
         }
         line?.let { drawPath(it, lineColor, style = Stroke(stroke, cap = StrokeCap.Round)) }
+
+        // Check-in lines, broken on days without answers
+        fun drawScale(values: List<Int?>, color: Color, dashes: FloatArray) {
+            val style = Stroke(stroke, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(dashes))
+            var scaleLine: Path? = null
+            values.forEachIndexed { index, value ->
+                if (value == null) {
+                    scaleLine?.let { drawPath(it, color, style = style) }
+                    scaleLine = null
+                    return@forEachIndexed
+                }
+                val point = Offset(xOf(index), yOf(scaleValue(value)))
+                scaleLine = (scaleLine ?: Path().apply { moveTo(point.x, point.y) }).apply {
+                    lineTo(point.x, point.y)
+                }
+                drawCircle(color, radius = stroke * 1.25f, center = point)
+            }
+            scaleLine?.let { drawPath(it, color, style = style) }
+        }
+        if (hasCheckIns) {
+            drawScale(moods, moodColor, floatArrayOf(stroke * 4, stroke * 2))
+            drawScale(sleeps, sleepColor, floatArrayOf(stroke, stroke * 2))
+        }
     }
 }
+
+/** Share of the height of a check-in [point] (1 .. 5): 0, 0.25, ... 1. */
+private fun scaleValue(point: Int): Float = (point - 1f) / (CHECK_IN_SCALE - 1)
 
 private fun DrawScope.drawArrow(
     color: Color,

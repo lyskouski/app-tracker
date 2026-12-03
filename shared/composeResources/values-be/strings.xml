@@ -249,4 +249,18 @@
     <string name="biometrics_use">Разблакоўваць біяметрыяй</string>
     <string name="biometrics_unlock">Біяметрыя</string>
     <string name="biometrics_prompt">Пацвердзіце, што гэта вы</string>
+    <string name="check_in_mood">Як вы сябе адчуваеце сёння?</string>
+    <string name="check_in_sleep">Колькі гадзін вы спалі мінулай ноччу?</string>
+    <string name="check_in_stop">Спыніць гэтыя апытанні</string>
+    <string name="check_in_skip">Прапусціць</string>
+    <string name="check_in_enabled">Пытацца пра настрой і сон пры запуску</string>
+    <string name="metrics_mood">Настрой</string>
+    <string name="metrics_sleep">Сон</string>
+    <string-array name="moods">
+        <item>Жахліва</item>
+        <item>Дрэнна</item>
+        <item>Нармальна</item>
+        <item>Добра</item>
+        <item>Выдатна</item>
+    </string-array>
 </resources>

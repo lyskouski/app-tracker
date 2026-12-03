@@ -249,4 +249,18 @@
     <string name="biometrics_use">فتح القفل بالقياسات الحيوية</string>
     <string name="biometrics_unlock">القياسات الحيوية</string>
     <string name="biometrics_prompt">أكّد هويتك</string>
+    <string name="check_in_mood">كيف تشعر اليوم؟</string>
+    <string name="check_in_sleep">كم ساعة نمت الليلة الماضية؟</string>
+    <string name="check_in_stop">إيقاف هذه الاستطلاعات</string>
+    <string name="check_in_skip">تخطٍّ</string>
+    <string name="check_in_enabled">السؤال عن المزاج والنوم عند البدء</string>
+    <string name="metrics_mood">المزاج</string>
+    <string name="metrics_sleep">النوم</string>
+    <string-array name="moods">
+        <item>سيئ جدًا</item>
+        <item>سيئ</item>
+        <item>مقبول</item>
+        <item>جيد</item>
+        <item>ممتاز</item>
+    </string-array>
 </resources>

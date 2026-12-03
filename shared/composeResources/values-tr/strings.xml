@@ -249,4 +249,18 @@
     <string name="biometrics_use">Biyometri ile kilidi aç</string>
     <string name="biometrics_unlock">Biyometri</string>
     <string name="biometrics_prompt">Siz olduğunuzu doğrulayın</string>
+    <string name="check_in_mood">Bugün kendinizi nasıl hissediyorsunuz?</string>
+    <string name="check_in_sleep">Dün gece kaç saat uyudunuz?</string>
+    <string name="check_in_stop">Bu soruları durdur</string>
+    <string name="check_in_skip">Atla</string>
+    <string name="check_in_enabled">Başlangıçta ruh hâli ve uykuyu sor</string>
+    <string name="metrics_mood">Ruh hâli</string>
+    <string name="metrics_sleep">Uyku</string>
+    <string-array name="moods">
+        <item>Berbat</item>
+        <item>Kötü</item>
+        <item>İdare eder</item>
+        <item>İyi</item>
+        <item>Harika</item>
+    </string-array>
 </resources>

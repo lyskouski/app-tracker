@@ -249,4 +249,18 @@
     <string name="biometrics_use">生体認証でロック解除</string>
     <string name="biometrics_unlock">生体認証</string>
     <string name="biometrics_prompt">本人であることを確認してください</string>
+    <string name="check_in_mood">今日の気分はいかがですか？</string>
+    <string name="check_in_sleep">昨夜は何時間眠りましたか？</string>
+    <string name="check_in_stop">この質問をやめる</string>
+    <string name="check_in_skip">スキップ</string>
+    <string name="check_in_enabled">起動時に気分と睡眠を尋ねる</string>
+    <string name="metrics_mood">気分</string>
+    <string name="metrics_sleep">睡眠</string>
+    <string-array name="moods">
+        <item>最悪</item>
+        <item>悪い</item>
+        <item>普通</item>
+        <item>良い</item>
+        <item>最高</item>
+    </string-array>
 </resources>

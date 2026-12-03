@@ -249,4 +249,18 @@
     <string name="biometrics_use">बायोमेट्रिक्स से अनलॉक करें</string>
     <string name="biometrics_unlock">बायोमेट्रिक्स</string>
     <string name="biometrics_prompt">पुष्टि करें कि यह आप हैं</string>
+    <string name="check_in_mood">आज आप कैसा महसूस कर रहे हैं?</string>
+    <string name="check_in_sleep">कल रात आप कितने घंटे सोए?</string>
+    <string name="check_in_stop">ये सवाल बंद करें</string>
+    <string name="check_in_skip">छोड़ें</string>
+    <string name="check_in_enabled">शुरू होने पर मूड और नींद के बारे में पूछें</string>
+    <string name="metrics_mood">मूड</string>
+    <string name="metrics_sleep">नींद</string>
+    <string-array name="moods">
+        <item>बहुत बुरा</item>
+        <item>बुरा</item>
+        <item>ठीक-ठाक</item>
+        <item>अच्छा</item>
+        <item>बहुत अच्छा</item>
+    </string-array>
 </resources>

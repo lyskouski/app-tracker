@@ -249,4 +249,18 @@
     <string name="biometrics_use">Odemykat biometrikou</string>
     <string name="biometrics_unlock">Biometrika</string>
     <string name="biometrics_prompt">Potvrďte, že jste to vy</string>
+    <string name="check_in_mood">Jak se dnes cítíte?</string>
+    <string name="check_in_sleep">Kolik hodin jste minulou noc spali?</string>
+    <string name="check_in_stop">Zastavit tyto dotazy</string>
+    <string name="check_in_skip">Přeskočit</string>
+    <string name="check_in_enabled">Ptát se na náladu a spánek při spuštění</string>
+    <string name="metrics_mood">Nálada</string>
+    <string name="metrics_sleep">Spánek</string>
+    <string-array name="moods">
+        <item>Hrozně</item>
+        <item>Špatně</item>
+        <item>Ujde to</item>
+        <item>Dobře</item>
+        <item>Skvěle</item>
+    </string-array>
 </resources>

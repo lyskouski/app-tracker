@@ -5,6 +5,7 @@ package com.tercad.zwyka.core
 
 import com.tercad.zwyka.core.notifications.ReminderScheduler
 import com.tercad.zwyka.core.repository.BackupRepository
+import com.tercad.zwyka.core.repository.CheckInRepository
 import com.tercad.zwyka.core.repository.DayStateRepository
 import com.tercad.zwyka.core.repository.GoalRepository
 import com.tercad.zwyka.core.repository.HabitRepository
@@ -13,6 +14,7 @@ import com.tercad.zwyka.core.repository.IntentRepository
 import com.tercad.zwyka.core.repository.SettingsRepository
 import com.tercad.zwyka.core.service.AutomationService
 import com.tercad.zwyka.core.service.BackupService
+import com.tercad.zwyka.core.service.CheckInService
 import com.tercad.zwyka.core.service.DayStateService
 import com.tercad.zwyka.core.service.GoalService
 import com.tercad.zwyka.core.service.HabitService
@@ -32,6 +34,7 @@ class Services(
     val settings: SettingsService,
     val backup: BackupService,
     val automation: AutomationService,
+    val checkIns: CheckInService,
 )
 
 /*
@@ -45,6 +48,7 @@ fun createServices(
     intentRepository: IntentRepository,
     settingsRepository: SettingsRepository,
     backupRepository: BackupRepository,
+    checkInRepository: CheckInRepository,
     reminderScheduler: ReminderScheduler,
 ): Services {
     val reminders = ReminderService(
@@ -65,5 +69,6 @@ fun createServices(
         settings = SettingsService(settingsRepository),
         backup = BackupService(backupRepository, reminders),
         automation = AutomationService(habitRepository, dayStates),
+        checkIns = CheckInService(checkInRepository),
     )
 }

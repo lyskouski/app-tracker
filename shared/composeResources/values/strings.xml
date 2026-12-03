@@ -249,4 +249,18 @@
     <string name="biometrics_use">Unlock with biometrics</string>
     <string name="biometrics_unlock">Biometrics</string>
     <string name="biometrics_prompt">Confirm that it is you</string>
+    <string name="check_in_mood">How do you feel today?</string>
+    <string name="check_in_sleep">How many hours did you sleep last night?</string>
+    <string name="check_in_stop">Stop these check-ins</string>
+    <string name="check_in_skip">Skip</string>
+    <string name="check_in_enabled">Ask about mood and sleep on start</string>
+    <string name="metrics_mood">Mood</string>
+    <string name="metrics_sleep">Sleep</string>
+    <string-array name="moods">
+        <item>Awful</item>
+        <item>Bad</item>
+        <item>Okay</item>
+        <item>Good</item>
+        <item>Great</item>
+    </string-array>
 </resources>

@@ -249,4 +249,18 @@
     <string name="biometrics_use">باز کردن قفل با بیومتریک</string>
     <string name="biometrics_unlock">بیومتریک</string>
     <string name="biometrics_prompt">تأیید کنید که خودتان هستید</string>
+    <string name="check_in_mood">امروز چه احساسی دارید؟</string>
+    <string name="check_in_sleep">دیشب چند ساعت خوابیدید؟</string>
+    <string name="check_in_stop">توقف این پرسش‌ها</string>
+    <string name="check_in_skip">رد شدن</string>
+    <string name="check_in_enabled">پرسیدن درباره حال و خواب هنگام شروع</string>
+    <string name="metrics_mood">حال</string>
+    <string name="metrics_sleep">خواب</string>
+    <string-array name="moods">
+        <item>خیلی بد</item>
+        <item>بد</item>
+        <item>معمولی</item>
+        <item>خوب</item>
+        <item>عالی</item>
+    </string-array>
 </resources>

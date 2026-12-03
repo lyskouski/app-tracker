@@ -5,6 +5,7 @@ package com.tercad.zwyka.core.repository
 
 import com.tercad.zwyka.core.importing.ImportSummary
 import com.tercad.zwyka.core.importing.ImportedHabit
+import com.tercad.zwyka.core.model.CheckIn
 import com.tercad.zwyka.core.model.DayState
 import com.tercad.zwyka.core.model.Goal
 import com.tercad.zwyka.core.model.GoalGroup
@@ -44,6 +45,12 @@ interface DayStateRepository {
     suspend fun upsert(state: DayState)
 
     suspend fun delete(habitId: Long, date: String)
+}
+
+interface CheckInRepository {
+    suspend fun getRange(from: String, to: String): List<CheckIn>
+
+    suspend fun upsert(checkIn: CheckIn)
 }
 
 interface GoalRepository {

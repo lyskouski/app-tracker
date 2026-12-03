@@ -11,6 +11,7 @@ import com.tercad.zwyka.core.createServices
 import com.tercad.zwyka.core.importing.ImportSummary
 import com.tercad.zwyka.core.importing.ImportedHabit
 import com.tercad.zwyka.core.model.ALL_DAYS
+import com.tercad.zwyka.core.model.CheckIn
 import com.tercad.zwyka.core.model.DayState
 import com.tercad.zwyka.core.model.Goal
 import com.tercad.zwyka.core.model.GoalGroup
@@ -24,6 +25,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Clock
 import com.tercad.zwyka.core.repository.BackupRepository
+import com.tercad.zwyka.core.repository.CheckInRepository
 import com.tercad.zwyka.core.repository.DayStateRepository
 import com.tercad.zwyka.core.repository.GoalRepository
 import com.tercad.zwyka.core.repository.HabitRepository
@@ -102,6 +104,18 @@ class SqlDayStateRepository(private val database: Database) : DayStateRepository
 
     override suspend fun delete(habitId: Long, date: String) {
         queries.deleteDayState(habitId, date)
+    }
+}
+
+class SqlCheckInRepository(private val database: Database) : CheckInRepository {
+    private val queries get() = database.databaseQueries
+
+    override suspend fun getRange(from: String, to: String): List<CheckIn> =
+        queries.selectCheckInsForDateRange(from, to) { date, mood, sleep -> CheckIn(date, mood?.toInt(), sleep?.toInt()) }
+            .awaitAsList()
+
+    override suspend fun upsert(checkIn: CheckIn) {
+        queries.upsertCheckIn(checkIn.date, checkIn.mood?.toLong(), checkIn.sleep?.toLong())
     }
 }
 
@@ -323,6 +337,9 @@ class SqlBackupRepository(private val database: Database) : BackupRepository {
                 ),
             )
         }
+        queries.selectAllCheckIns().awaitAsList().forEach {
+            add(sqlInsert("CheckIn", listOf("date" to it.date, "mood" to it.mood, "sleep" to it.sleep)))
+        }
         queries.selectAllSettings().awaitAsList().filterNot { it.key.startsWith(PROTECTION_KEY_PREFIX) }.forEach {
             add(sqlInsert("Setting", listOf("key" to it.key, "value" to it.value_)))
         }
@@ -381,6 +398,7 @@ class SqlBackupRepository(private val database: Database) : BackupRepository {
         queries.deleteAllHabitTimes()
         queries.deleteAllIntents()
         queries.deleteAllHabits()
+        queries.deleteAllCheckIns()
         queries.deleteAllSettings()
     }
 
@@ -405,6 +423,7 @@ class SqlBackupRepository(private val database: Database) : BackupRepository {
             long("id"), long("groupId"), string("title"), stringOrNull("description"),
             long("isFinished", 0), long("createdAt", 0),
         )
+        "CheckIn" -> queries.importCheckIn(string("date"), longOrNull("mood"), longOrNull("sleep"))
         "Setting" -> queries.importSetting(string("key"), string("value"))
         else -> throw IllegalArgumentException("Unknown table: $table")
     }
@@ -439,5 +458,6 @@ fun Database.createServices(reminderScheduler: ReminderScheduler): Services =
         intentRepository = SqlIntentRepository(this),
         settingsRepository = SqlSettingsRepository(this),
         backupRepository = SqlBackupRepository(this),
+        checkInRepository = SqlCheckInRepository(this),
         reminderScheduler = reminderScheduler,
     )

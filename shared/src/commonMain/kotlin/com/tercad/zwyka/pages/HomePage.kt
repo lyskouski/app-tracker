@@ -41,12 +41,14 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 import com.tercad.zwyka.core.model.CellKey
+import com.tercad.zwyka.core.model.CheckIn
 import com.tercad.zwyka.core.model.DayState
 import com.tercad.zwyka.core.model.Habit
 import com.tercad.zwyka.core.model.isBeforeCreation
 import com.tercad.zwyka.core.progress.isProgressMark
 import com.tercad.zwyka.core.service.DataChanges
 import com.tercad.zwyka.components.CalendarTable
+import com.tercad.zwyka.components.CheckInDialog
 import com.tercad.zwyka.components.DayStateDialog
 import com.tercad.zwyka.components.HabitEditorDialog
 import com.tercad.zwyka.components.HomeViewTabs
@@ -135,6 +137,7 @@ private fun HomePageContent(
     var dayStateSaveError by remember { mutableStateOf<String?>(null) }
     var isDayStateSaving by remember { mutableStateOf(false) }
     var deletingDayState by remember { mutableStateOf<DayState?>(null) }
+    var isCheckInDue by remember(services, today) { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     val unknownDatabaseError = stringResource(Res.string.database_error_unknown)
 
@@ -146,7 +149,9 @@ private fun HomePageContent(
             services.habits.fillInactiveDays(settingsStore.current.weekStart)
             val habits = services.habits.getAll()
             val dayStates = services.dayStates.getRange(dates.first(), lastLoadedDate)
-            state = HomePageState.Loaded(habits, dayStates)
+            val checkIns = services.checkIns.getRange(dates.first(), today.toString())
+            state = HomePageState.Loaded(habits, dayStates, checkIns)
+            isCheckInDue = settingsStore.current.isCheckInEnabled && checkIns.none { it.date == today.toString() }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -161,7 +166,8 @@ private fun HomePageContent(
             try {
                 val habits = services.habits.getAll()
                 val dayStates = services.dayStates.getRange(dates.first(), lastLoadedDate)
-                state = HomePageState.Loaded(habits, dayStates)
+                val checkIns = services.checkIns.getRange(dates.first(), today.toString())
+                state = HomePageState.Loaded(habits, dayStates, checkIns)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -355,7 +361,13 @@ private fun HomePageContent(
                         },
                         onProgressClick = {
                             navigator.push(
-                                MetricsPage(current.habits, current.dayStates, today, settingsStore.current.weekStart),
+                                MetricsPage(
+                                    current.habits,
+                                    current.dayStates,
+                                    current.checkIns,
+                                    today,
+                                    settingsStore.current.weekStart,
+                                ),
                             )
                         },
                         onHabitClick = {
@@ -485,6 +497,34 @@ private fun HomePageContent(
                 }
             }
 
+            if (isCheckInDue && settings.isCheckInEnabled) {
+                CheckInDialog(
+                    date = today.toString(),
+                    onDone = { checkIn ->
+                        isCheckInDue = false
+                        coroutineScope.launch {
+                            try {
+                                services.checkIns.save(checkIn)
+                                val latest = state as? HomePageState.Loaded ?: return@launch
+                                state = latest.copy(
+                                    checkIns = latest.checkIns.filterNot { it.date == checkIn.date } + checkIn,
+                                )
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (error: Exception) {
+                                state = HomePageState.Failed(error.message)
+                            }
+                        }
+                    },
+                    onStop = {
+                        isCheckInDue = false
+                        coroutineScope.launch {
+                            settingsStore.update(settingsStore.current.copy(isCheckInEnabled = false))
+                        }
+                    },
+                )
+            }
+
             deletingDayState?.let { deleting ->
                 fun delete() {
                     deletingDayState = null
@@ -537,6 +577,7 @@ private sealed interface HomePageState {
     data class Loaded(
         val habits: List<Habit>,
         val dayStates: List<DayState>,
+        val checkIns: List<CheckIn> = emptyList(),
     ) : HomePageState
     data class Failed(val message: String?) : HomePageState
 }

@@ -5,6 +5,7 @@ package com.tercad.zwyka.infrastructures
 
 import app.cash.sqldelight.async.coroutines.synchronous
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.tercad.zwyka.core.model.CheckIn
 import com.tercad.zwyka.core.model.DayState
 import com.tercad.zwyka.core.model.HabitDraft
 import com.tercad.zwyka.core.model.HabitTime
@@ -26,17 +27,19 @@ class SqlBackupRepositoryTest {
         SqlIntentRepository(database).insert("Walk", 1)
         SqlSettingsRepository(database).put("language", "de")
         SqlGoalRepository(database).run { insert(insertGroup(1, "Morning", 0), "Run", null) }
+        SqlCheckInRepository(database).upsert(CheckIn("2026-12-03", mood = 4))
 
         val lines = SqlBackupRepository(database).export().lines().filter { it.isNotEmpty() }
 
         assertTrue(lines.all { it.startsWith("INSERT IGNORE INTO ") && it.endsWith(");") })
         assertEquals(
-            listOf("Habit", "Intent", "HabitTime", "DayState", "GoalGroup", "Goal", "Setting"),
+            listOf("Habit", "Intent", "HabitTime", "DayState", "GoalGroup", "Goal", "CheckIn", "Setting"),
             lines.map { it.removePrefix("INSERT IGNORE INTO ").substringBefore(' ') }.distinct(),
         )
         assertTrue("INSERT IGNORE INTO HabitTime (id, habitId, intentId, timeStart, timeEnd, note, activeDays, notify) " +
             // The schema seeds 4 time ranges.
             "VALUES (5, 1, NULL, 60, 90, 'it\\'s\\nnote', 3, 1);" in lines)
+        assertTrue("INSERT IGNORE INTO CheckIn (date, mood, sleep) VALUES ('2026-12-03', 4, NULL);" in lines)
     }
 
     @Test
@@ -47,12 +50,14 @@ class SqlBackupRepositoryTest {
         SqlDayStateRepository(source).upsert(DayState(id, "2026-10-18", "12"))
         SqlSettingsRepository(source).put("language", "de")
         SqlGoalRepository(source).run { insert(insertGroup(id, "Books", 0), "Finish a novel", "300 pages") }
+        SqlCheckInRepository(source).upsert(CheckIn("2026-10-18", mood = 2, sleep = 5))
         val sql = SqlBackupRepository(source).export()
 
         val target = database()
         SqlHabitRepository(target).insert(HabitDraft("Local only", null, null, null, 0b1))
         SqlSettingsRepository(target).put("language", "en")
         SqlSettingsRepository(target).put("themeMode", "dark")
+        SqlCheckInRepository(target).upsert(CheckIn("2026-10-19", sleep = 1))
         val targetBackup = SqlBackupRepository(target)
         val rows = sql.lines().count { it.isNotEmpty() }
 

@@ -249,4 +249,18 @@
     <string name="biometrics_use">Buka kunci dengan biometrik</string>
     <string name="biometrics_unlock">Biometrik</string>
     <string name="biometrics_prompt">Konfirmasi bahwa ini Anda</string>
+    <string name="check_in_mood">Bagaimana perasaan Anda hari ini?</string>
+    <string name="check_in_sleep">Berapa jam Anda tidur tadi malam?</string>
+    <string name="check_in_stop">Hentikan pertanyaan ini</string>
+    <string name="check_in_skip">Lewati</string>
+    <string name="check_in_enabled">Tanyakan suasana hati dan tidur saat mulai</string>
+    <string name="metrics_mood">Suasana hati</string>
+    <string name="metrics_sleep">Tidur</string>
+    <string-array name="moods">
+        <item>Sangat buruk</item>
+        <item>Buruk</item>
+        <item>Biasa</item>
+        <item>Baik</item>
+        <item>Sangat baik</item>
+    </string-array>
 </resources>
