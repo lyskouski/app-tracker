@@ -28,8 +28,11 @@ import com.tercad.zwyka.resources.skip
 
 private const val OVER_100_MARK = "▣"
 
-/* Fill of the colored rectangle per status, from "0% start" to "100%". */
-private val statusAlphas = listOf(0.1f, 0.25f, 0.5f, 0.75f, 1f)
+/* Filled share of the colored circle per status, from "0% start" to "100%" */
+private val statusFractions = listOf(0.1f, 0.25f, 0.5f, 0.75f, 1f)
+
+/* Opacity of the circle drawn under the filled share */
+private const val TRACK_ALPHA = 0.2f
 
 /** Spoken name of [mark] ("100%", "Skip"), or null when the mark reads well as is, e.g. a number. */
 @Composable
@@ -43,7 +46,7 @@ fun statusMarkDescription(mark: String): String? =
 /**
  * Renders a status mark; "▣" is drawn because the web build has no font glyph for it.
  *
- * [CompletenessType.COLORS] draws status marks as rectangles filled with [color].
+ * [CompletenessType.COLORS] draws status marks as circles with a pie share filled with [color].
  * Screen readers announce the [description] instead of the symbol or the shape.
  */
 @Composable
@@ -58,10 +61,11 @@ fun StatusMark(
     @Suppress("NAME_SHADOWING")
     val modifier = if (description == null) modifier else modifier.semantics { contentDescription = description }
     val colored = type == CompletenessType.COLORS
-    val alpha = statusAlphas.getOrNull(statusOptions.indexOfFirst { it.mark == mark })
-    if (colored && alpha != null) {
+    val fraction = statusFractions.getOrNull(statusOptions.indexOfFirst { it.mark == mark })
+    if (colored && fraction != null) {
         Canvas(modifier.size(18.dp)) {
-            drawCircle(color = color.copy(alpha = alpha))
+            drawCircle(color = color.copy(alpha = TRACK_ALPHA))
+            drawArc(color = color, startAngle = -90f, sweepAngle = 360f * fraction, useCenter = true)
         }
         return
     }

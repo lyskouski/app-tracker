@@ -89,10 +89,10 @@ fun App(
         LocalFileTransfer provides fileTransfer,
         LocalBiometrics provides biometrics,
     ) {
-        // Accepted terms replace the welcome page by the home page.
+        // Accepted terms replace the welcome page by the home page
         key(settingsStore.current.language, settingsStore.current.isTermsAccepted) {
             MaterialTheme(colorScheme = colorScheme, shapes = AppShapes) {
-                // A set PIN code locks the app until it (or biometrics) is confirmed.
+                // A set PIN code locks the app until it (or biometrics) is confirmed
                 if (settingsStore.current.isProtected && !settingsStore.isUnlocked) {
                     LockScreen(settingsStore)
                     return@MaterialTheme
@@ -119,5 +119,5 @@ fun App(
     }
 }
 
-// Popups (dialogs) are less rounded than the Material default of 28.dp.
+// Popups (dialogs) are less rounded than the Material default of 28.dp
 private val AppShapes = Shapes(extraLarge = RoundedCornerShape(12.dp))
