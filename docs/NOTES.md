@@ -17,6 +17,9 @@ Run individual applications from the command line:
 - iOS framework (macOS): `./gradlew :iosApp:linkDebugFrameworkIosSimulatorArm64`
 - Web app: `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
 
+
+Instrumented tests on a device or an emulator: `./gradlew :shared:connectedAndroidDeviceTest`
+
 ### Testing
 
 Run the project's tests with `./gradlew test`, or target a module, for example `./gradlew :shared:allTests`.

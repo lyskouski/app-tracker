@@ -49,6 +49,9 @@ kotlin {
         // Packs the compose resources (strings, ...) into the app: without it they are missing on Android.
         androidResources.enable = true
         withHostTest {}
+        withDeviceTestBuilder { sourceSetTreeName = "test" }.configure {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
     }
     jvm()
     iosArm64()
@@ -89,6 +92,20 @@ kotlin {
             }
         }
 
+        /*
+         * Integration tests of the whole app (AppIntegrationTest):
+         * desktop (jvmTest)
+         * iOS (iosSimulatorArm64Test)
+         * Android (androidDeviceTest).
+         */
+        val integrationTest by creating {
+            dependsOn(commonTest.get())
+            kotlin.srcDir("test@integration")
+            dependencies {
+                implementation(libs.compose.ui.test)
+            }
+        }
+
         androidMain {
             dependencies {
                 implementation(libs.sqldelight.android.driver)
@@ -125,7 +142,19 @@ kotlin {
             }
         }
 
+        getByName("androidDeviceTest") {
+            dependsOn(integrationTest)
+            kotlin.srcDir("test@androidDevice")
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.androidx.test.runner)
+                implementation(libs.androidx.test.espresso.core)
+                implementation(libs.androidx.compose.ui.test.manifest)
+            }
+        }
+
         jvmTest {
+            dependsOn(integrationTest)
             kotlin.srcDir("test@jvm")
             dependencies {
                 implementation(compose.desktop.currentOs)
@@ -134,6 +163,7 @@ kotlin {
         }
 
         iosTest {
+            dependsOn(integrationTest)
             kotlin.srcDir("test@ios")
         }
 
@@ -198,6 +228,13 @@ tasks.register<Test>("androidStressTest") {
     testLogging.showStandardStreams = true
     testLogging.events("passed", "failed", "skipped")
     testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+}
+
+providers.gradleProperty("iosSimulator").orNull?.let { simulator ->
+    tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+        device.set(simulator)
+        standalone.set(false)
+    }
 }
 
 sqldelight {
