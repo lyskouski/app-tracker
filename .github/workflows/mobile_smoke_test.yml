@@ -26,6 +26,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Download Gradle
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./gradlew --version --console=plain && exit 0
+            echo "::warning::Gradle download failed (attempt $attempt), retrying"
+            sleep $((attempt * 15))
+          done
+          exit 1
+
       - name: Build test and app APKs
         run: ./gradlew :shared:assembleAndroidDeviceTest :androidApp:assembleDebug --console=plain
 
@@ -70,7 +79,7 @@ jobs:
   ios-simulator:
     name: Run iOS integration tests
     runs-on: xcode-27
-    timeout-minutes: 75
+    timeout-minutes: 100
 
     steps:
       - uses: actions/checkout@v4
@@ -93,6 +102,15 @@ jobs:
           java-version: '21'
 
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Download Gradle
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./gradlew --version --console=plain && exit 0
+            echo "::warning::Gradle download failed (attempt $attempt), retrying"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - name: Create and boot iOS simulator
         run: |
