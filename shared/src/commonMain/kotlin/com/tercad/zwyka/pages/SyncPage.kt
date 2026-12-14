@@ -86,7 +86,6 @@ class SyncPage(
         val fileTransfer = LocalFileTransfer.current
         val scope = rememberCoroutineScope()
         val backup = services.backup
-        // Outcome of the last action.
         var message by remember { mutableStateOf<Outcome?>(null) }
         var confirmingRestore by remember { mutableStateOf(false) }
         var isBusy by remember { mutableStateOf(false) }
@@ -116,7 +115,7 @@ class SyncPage(
                 val restored = backup.restore(sql)
                 val language = settingsStore.current.language
                 settingsStore.load()
-                // The restored language rebuilds the navigation: this page stays open.
+                // The restored language rebuilds the navigation: this page stays open
                 if (settingsStore.current.language != language) {
                     settingsStore.reopenSettings = true
                     settingsStore.reopenSync = true

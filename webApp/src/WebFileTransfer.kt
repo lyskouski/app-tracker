@@ -22,7 +22,9 @@ class WebFileTransfer : FileTransfer {
 
 private fun downloadFile(fileName: String, content: String): Unit = js(
     """{
-        const url = URL.createObjectURL(new Blob([content], { type: "application/sql" }));
+        // A known type makes browsers append its extension (".sq" -> ".sq.sql")
+        // while a generic one keeps the initial extension from the app
+        const url = URL.createObjectURL(new Blob([content], { type: "application/octet-stream" }));
         const link = document.createElement("a");
         link.href = url;
         link.download = fileName;
