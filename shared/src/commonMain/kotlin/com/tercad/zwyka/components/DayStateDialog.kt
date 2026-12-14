@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -86,12 +88,14 @@ fun DayStateDialog(
         DONE_MARK
     }
 
+    val onEnter = enteredMark?.takeIf { !isSaving }?.let { mark -> { onStatusChange(mark) } }
+
     AlertDialog(
         onDismissRequest = {
             if (!isSaving) onDismiss()
         },
         modifier = Modifier.popupShortcuts(
-            onEnter = enteredMark?.takeIf { !isSaving }?.let { mark -> { onStatusChange(mark) } },
+            onEnter = onEnter,
             onDelete = { onStatusChange(INACTIVE_MARK) }.takeIf { !isSaving },
         ),
         title = { Text(stringResource(Res.string.edit_day_state)) },
@@ -140,7 +144,11 @@ fun DayStateDialog(
                             label = { Text(stringResource(Res.string.target_value)) },
                             singleLine = true,
                             isError = value.text.isNotBlank() && parsedValue == null,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Decimal,
+                                imeAction = ImeAction.Done,
+                            ),
+                            keyboardActions = KeyboardActions(onDone = { onEnter?.invoke() }),
                             enabled = !isSaving,
                             modifier = Modifier
                                 .weight(1f)
