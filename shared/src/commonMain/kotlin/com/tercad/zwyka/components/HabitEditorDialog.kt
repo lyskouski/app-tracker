@@ -358,7 +358,6 @@ fun HabitEditorDialog(
                             onCheckedChange = { isNegative = it },
                             label = stringResource(Res.string.negative_habit),
                             modifier = Modifier.padding(top = 8.dp),
-                            // Stored marks would turn from failures into successes and back.
                             enabled = !isSaving && habit == null,
                         )
                         SwitchRow(
@@ -366,8 +365,7 @@ fun HabitEditorDialog(
                             onCheckedChange = { hasTarget = it },
                             label = stringResource(Res.string.numeric_target),
                             modifier = Modifier.padding(top = 8.dp),
-                            // Stored values would lose their meaning without the target.
-                            enabled = !isSaving && habit?.targetValue == null,
+                            enabled = !isSaving && habit == null,
                         )
                         if (hasTarget) {
                             Row(
