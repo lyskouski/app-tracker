@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -67,6 +68,7 @@ private val MONTH_LABEL_HEIGHT = 16.dp
  *
  * Rows are days of the week from [weekStart], columns are weeks up to [today].
  * The cell is filled with the habit color by its completion, as the colored calendar.
+ * Days before the habit was created are only outlined.
  */
 @Composable
 fun HabitContributionGraph(
@@ -80,6 +82,8 @@ fun HabitContributionGraph(
     val baseColor = applicationColor(habit.color) ?: colorScheme.primary
     val emptyColor = colorScheme.surfaceVariant
     val skippedColor = colorScheme.onSurfaceVariant
+    // Days before the habit was created are not colored, as in the calendar table.
+    val beforeCreationColor = colorScheme.outlineVariant
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
         color = colorScheme.onSurfaceVariant,
         fontSize = 9.sp,
@@ -157,14 +161,24 @@ fun HabitContributionGraph(
                             val date = weekFirstDay.plus(row, DateTimeUnit.DAY)
                             if (date > today) break
                             val mark = marks[date.toString()]
+                            val cellTop = top + row * step
+                            if (habit.isBeforeCreation(date.toString(), mark)) {
+                                val stroke = 1.dp.toPx()
+                                drawRoundRect(
+                                    color = beforeCreationColor,
+                                    topLeft = Offset(x + stroke / 2, cellTop + stroke / 2),
+                                    size = Size(cell - stroke, cell - stroke),
+                                    cornerRadius = corner,
+                                    style = Stroke(width = stroke),
+                                )
+                                continue
+                            }
                             // A not marked day of a habit to avoid is its success.
                             val color = when {
                                 mark == INACTIVE_MARK -> emptyColor
-                                mark == null && (!habit.isNegative || habit.isBeforeCreation(date.toString(), null)) ->
-                                    emptyColor
+                                mark == null && !habit.isNegative -> emptyColor
                                 else -> baseColor.copy(alpha = markProgress(habit, mark).coerceAtLeast(0.1f))
                             }
-                            val cellTop = top + row * step
                             drawRoundRect(
                                 color = color,
                                 topLeft = Offset(x, cellTop),
