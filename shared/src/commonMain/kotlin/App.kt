@@ -54,6 +54,7 @@ fun App(
     reminderScheduler: ReminderScheduler = NoReminderScheduler,
     fileTransfer: FileTransfer = NoFileTransfer,
     biometrics: Biometrics = NoBiometrics,
+    prepareLanguage: suspend (tag: String?) -> Unit = {},
 ) {
     val systemDark = isSystemInDarkTheme()
 
@@ -67,6 +68,18 @@ fun App(
         ThemeMode.SYSTEM -> if (systemDark) ColorSchemeDark else ColorSchemeLight
     }
     var settingsLoaded by remember(services) { mutableStateOf(false) }
+    var shownLanguage by remember(services) { mutableStateOf<String?>(null) }
+
+    suspend fun showLanguage(tag: String?) {
+        try {
+            prepareLanguage(tag)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            // The language is shown anyway, only symbols of a missing font are not
+        }
+        shownLanguage = tag
+    }
 
     LaunchedEffect(settingsStore) {
         try {
@@ -76,21 +89,27 @@ fun App(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            // Defaults are used; the home page reports database failures.
+            // Defaults are used; the home page reports database failures
         }
+        showLanguage(settingsStore.current.language)
         settingsLoaded = true
     }
 
     if (!settingsLoaded) return
 
+    val language = settingsStore.current.language
+    LaunchedEffect(language) {
+        if (language != shownLanguage) showLanguage(language)
+    }
+
     CompositionLocalProvider(
         LocalColorScheme provides colorScheme,
-        LocalAppLocale provides settingsStore.current.language,
+        LocalAppLocale provides shownLanguage,
         LocalFileTransfer provides fileTransfer,
         LocalBiometrics provides biometrics,
     ) {
         // Accepted terms replace the welcome page by the home page
-        key(settingsStore.current.language, settingsStore.current.isTermsAccepted) {
+        key(shownLanguage, settingsStore.current.isTermsAccepted) {
             MaterialTheme(colorScheme = colorScheme, shapes = AppShapes) {
                 // A set PIN code locks the app until it (or biometrics) is confirmed
                 if (settingsStore.current.isProtected && !settingsStore.isUnlocked) {
