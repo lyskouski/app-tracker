@@ -4,16 +4,25 @@
 package com.tercad.zwyka.pages
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,10 +34,14 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -63,8 +76,11 @@ import com.tercad.zwyka.widgets.BottomBarBackButton
 import com.tercad.zwyka.widgets.Heading
 import com.tercad.zwyka.widgets.screenTitle
 
-/** Number of days (including today) shown on the progress graph. */
+/** Number of days (including today) on the progress graph. */
 private const val METRICS_DAYS = 66
+
+/** Number of days that fill the width of the progress graph; the earlier ones are scrolled to. */
+private const val METRICS_VISIBLE_DAYS = 30
 
 class MetricsPage(
     private val habits: List<Habit>,
@@ -182,13 +198,21 @@ private fun ProgressGraph(
             sleeps[index]?.let { append(", $sleepTitle $it/$CHECK_IN_SCALE") }
         }
     }
+    val scrollState = rememberScrollState()
+    // The latest days are the most relevant.
+    LaunchedEffect(scrollState.maxValue) {
+        scrollState.scrollTo(scrollState.maxValue)
+    }
 
-    Canvas(
+    BoxWithConstraints(
         modifier = modifier.semantics { contentDescription = description },
     ) {
-        val arrowSize = 6.dp.toPx()
-        val tickSize = 4.dp.toPx()
-        val gap = 4.dp.toPx()
+        val density = LocalDensity.current
+        val width = constraints.maxWidth.toFloat()
+        val height = constraints.maxHeight.toFloat()
+        val arrowSize = with(density) { 6.dp.toPx() }
+        val tickSize = with(density) { 4.dp.toPx() }
+        val gap = with(density) { 4.dp.toPx() }
         val percentLabelWidth = textMeasurer.measure("100%", labelStyle).size.width
         val dayLabelHeight = textMeasurer.measure(dayLabels.first(), labelStyle).size.height
         val titleHeight = textMeasurer.measure(completionTitle, titleStyle).size.height
@@ -196,134 +220,160 @@ private fun ProgressGraph(
 
         // Axes origin and the arrow tips; the right axis (if any) ends the days axis
         val originX = percentLabelWidth + gap * 2
-        val originY = size.height - dayLabelHeight - tickSize - gap * 2 - titleHeight
+        val originY = height - dayLabelHeight - tickSize - gap * 2 - titleHeight
         val topY = titleHeight + gap
-        val rightX = if (hasCheckIns) size.width - scaleLabelWidth - gap * 2 else size.width
+        val rightX = if (hasCheckIns) width - scaleLabelWidth - gap * 2 else width
 
         // Plot area keeps a margin from the arrow tips
         val plotLeft = originX + gap * 2
         val plotRight = rightX - arrowSize * 3
         val plotTop = topY + arrowSize * 3
         val plotHeight = originY - plotTop
-        if (plotHeight <= 0f || plotRight <= plotLeft) return@Canvas
+        if (plotHeight <= 0f || plotRight <= plotLeft) return@BoxWithConstraints
 
-        fun xOf(index: Int): Float =
-            if (dates.size <= 1) plotLeft
-            else plotLeft + (plotRight - plotLeft) * index / (dates.size - 1)
+        // Days scroll between the axes: the last [METRICS_VISIBLE_DAYS] fill the plot area.
+        val viewportLeft = originX
+        val viewportRight = rightX - arrowSize * 1.5f
+        val visibleDays = dates.size.coerceAtMost(METRICS_VISIBLE_DAYS)
+        val daySpacing = if (visibleDays > 1) (plotRight - plotLeft) / (visibleDays - 1) else 0f
+        val contentLeft = plotLeft - viewportLeft
+        val contentWidth = contentLeft + daySpacing * (dates.size - 1).coerceAtLeast(0) + (viewportRight - plotRight)
 
         fun yOf(value: Float): Float = originY - plotHeight * value.coerceIn(0f, 1f)
 
-        // Horizontal grid with percentage labels.
-        for (percent in 0..100 step 25) {
-            val y = yOf(percent / 100f)
-            if (percent > 0) {
-                drawLine(gridColor, Offset(originX, y), Offset(plotRight, y), 1.dp.toPx())
-            }
-            val label = textMeasurer.measure("$percent%", labelStyle)
-            drawText(
-                label,
-                topLeft = Offset(
-                    originX - gap * 2 - label.size.width,
-                    y - label.size.height / 2,
-                ),
-            )
-        }
-
-        // Day ticks with labels, counting back from the last day: every N-th day,
-        // where N is the fewest days whose spacing fits the widest label.
-        val measuredDays = dayLabels.map { textMeasurer.measure(it, labelStyle) }
-        val labelSlot = measuredDays.maxOf { it.size.width } + gap * 2
-        val daySpacing = if (dates.size > 1) (plotRight - plotLeft) / (dates.size - 1) else labelSlot
-        val labelStep = ceil(labelSlot / daySpacing).toInt().coerceAtLeast(1)
-        var freeRight = size.width
-        for (index in dates.indices.reversed() step labelStep) {
-            val x = xOf(index)
-            drawLine(axisColor, Offset(x, originY), Offset(x, originY + tickSize), 1.dp.toPx())
-            val label = measuredDays[index]
-            val left = (x - label.size.width / 2).coerceIn(0f, size.width - label.size.width)
-            // Edge labels are shifted inwards: skip one that would still overlap its neighbour.
-            if (left + label.size.width > freeRight) continue
-            drawText(label, topLeft = Offset(left, originY + tickSize + gap))
-            freeRight = left - gap
-        }
-
-        // Axes with arrows
-        if (hasCheckIns) {
-            drawLine(axisColor, Offset(originX, originY), Offset(rightX, originY), 1.5.dp.toPx())
-            drawArrow(axisColor, Offset(rightX, originY), Offset(rightX, topY), arrowSize)
-            // Check-in scale: 1 .. 5 on the grid lines
-            for (point in 1..CHECK_IN_SCALE) {
-                val label = textMeasurer.measure("$point", labelStyle)
+        // Fixed part: grid, axes, scales and titles
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            // Horizontal grid with percentage labels.
+            for (percent in 0..100 step 25) {
+                val y = yOf(percent / 100f)
+                if (percent > 0) {
+                    drawLine(gridColor, Offset(originX, y), Offset(viewportRight, y), 1.dp.toPx())
+                }
+                val label = textMeasurer.measure("$percent%", labelStyle)
                 drawText(
                     label,
-                    topLeft = Offset(rightX + gap * 2, yOf(scaleValue(point)) - label.size.height / 2),
+                    topLeft = Offset(
+                        originX - gap * 2 - label.size.width,
+                        y - label.size.height / 2,
+                    ),
                 )
             }
-        } else {
-            drawArrow(axisColor, Offset(originX, originY), Offset(rightX, originY), arrowSize)
-        }
-        drawArrow(axisColor, Offset(originX, originY), Offset(originX, topY), arrowSize)
 
-        // Axis titles next to the arrow tips
-        val daysLabel = textMeasurer.measure(daysTitle, titleStyle)
-        drawText(
-            daysLabel,
-            topLeft = Offset(
-                rightX - daysLabel.size.width,
-                size.height - daysLabel.size.height,
-            ),
-        )
-        drawText(
-            textMeasurer.measure(completionTitle, titleStyle),
-            topLeft = Offset(originX + gap * 2, 0f),
-        )
-        // Legend of the check-in lines next to the right arrow tip, in the colors of the lines
-        if (hasCheckIns) {
-            val sleepLabel = textMeasurer.measure(sleepTitle, titleStyle.copy(color = sleepColor))
-            val moodLabel = textMeasurer.measure(moodTitle, titleStyle.copy(color = moodColor))
-            val sleepLeft = rightX - gap * 2 - sleepLabel.size.width
-            drawText(sleepLabel, topLeft = Offset(sleepLeft, 0f))
-            drawText(moodLabel, topLeft = Offset(sleepLeft - gap * 3 - moodLabel.size.width, 0f))
-        }
-
-        // Progress line, broken on days without applicable habits
-        val stroke = 2.dp.toPx()
-        var line: Path? = null
-        progress.forEachIndexed { index, value ->
-            if (value == null) {
-                line?.let { drawPath(it, lineColor, style = Stroke(stroke, cap = StrokeCap.Round)) }
-                line = null
-                return@forEachIndexed
-            }
-            val point = Offset(xOf(index), yOf(value))
-            line = (line ?: Path().apply { moveTo(point.x, point.y) }).apply {
-                lineTo(point.x, point.y)
-            }
-            drawCircle(lineColor, radius = stroke * 1.25f, center = point)
-        }
-        line?.let { drawPath(it, lineColor, style = Stroke(stroke, cap = StrokeCap.Round)) }
-
-        // Check-in lines, broken on days without answers
-        fun drawScale(values: List<Int?>, color: Color, dashes: FloatArray) {
-            val style = Stroke(stroke, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(dashes))
-            var scaleLine: Path? = null
-            values.forEachIndexed { index, value ->
-                if (value == null) {
-                    scaleLine?.let { drawPath(it, color, style = style) }
-                    scaleLine = null
-                    return@forEachIndexed
+            // Axes with arrows
+            if (hasCheckIns) {
+                drawLine(axisColor, Offset(originX, originY), Offset(rightX, originY), 1.5.dp.toPx())
+                drawArrow(axisColor, Offset(rightX, originY), Offset(rightX, topY), arrowSize)
+                // Check-in scale: 1 .. 5 on the grid lines
+                for (point in 1..CHECK_IN_SCALE) {
+                    val label = textMeasurer.measure("$point", labelStyle)
+                    drawText(
+                        label,
+                        topLeft = Offset(rightX + gap * 2, yOf(scaleValue(point)) - label.size.height / 2),
+                    )
                 }
-                val point = Offset(xOf(index), yOf(scaleValue(value)))
-                scaleLine = (scaleLine ?: Path().apply { moveTo(point.x, point.y) }).apply {
-                    lineTo(point.x, point.y)
-                }
-                drawCircle(color, radius = stroke * 1.25f, center = point)
+            } else {
+                drawArrow(axisColor, Offset(originX, originY), Offset(rightX, originY), arrowSize)
             }
-            scaleLine?.let { drawPath(it, color, style = style) }
+            drawArrow(axisColor, Offset(originX, originY), Offset(originX, topY), arrowSize)
+
+            // Axis titles next to the arrow tips
+            val daysLabel = textMeasurer.measure(daysTitle, titleStyle)
+            drawText(
+                daysLabel,
+                topLeft = Offset(
+                    rightX - daysLabel.size.width,
+                    size.height - daysLabel.size.height,
+                ),
+            )
+            drawText(
+                textMeasurer.measure(completionTitle, titleStyle),
+                topLeft = Offset(originX + gap * 2, 0f),
+            )
+            // Legend of the check-in lines next to the right arrow tip, in the colors of the lines
+            if (hasCheckIns) {
+                val sleepLabel = textMeasurer.measure(sleepTitle, titleStyle.copy(color = sleepColor))
+                val moodLabel = textMeasurer.measure(moodTitle, titleStyle.copy(color = moodColor))
+                val sleepLeft = rightX - gap * 2 - sleepLabel.size.width
+                drawText(sleepLabel, topLeft = Offset(sleepLeft, 0f))
+                drawText(moodLabel, topLeft = Offset(sleepLeft - gap * 3 - moodLabel.size.width, 0f))
+            }
         }
-        if (hasCheckIns) {
-            drawScale(moods, moodColor, floatArrayOf(stroke * 4, stroke * 2))
-            drawScale(sleeps, sleepColor, floatArrayOf(stroke, stroke * 2))
+
+        // Scrolled part: day ticks, labels and lines.
+        // Time goes left to right in every language.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset(viewportLeft.roundToInt(), 0) }
+                    .width(with(density) { (viewportRight - viewportLeft).toDp() })
+                    .fillMaxHeight()
+                    .horizontalScroll(scrollState),
+            ) {
+                Canvas(
+                    modifier = Modifier
+                        .width(with(density) { contentWidth.toDp() })
+                        .fillMaxHeight(),
+                ) {
+                    fun xOf(index: Int): Float = contentLeft + daySpacing * index
+
+                    // Day ticks with labels, counting back from the last day: every N-th day,
+                    // where N is the fewest days whose spacing fits the widest label.
+                    val measuredDays = dayLabels.map { textMeasurer.measure(it, labelStyle) }
+                    val labelSlot = measuredDays.maxOf { it.size.width } + gap * 2
+                    val labelStep = if (daySpacing > 0f) ceil(labelSlot / daySpacing).toInt().coerceAtLeast(1) else 1
+                    var freeRight = size.width
+                    for (index in dates.indices.reversed() step labelStep) {
+                        val x = xOf(index)
+                        drawLine(axisColor, Offset(x, originY), Offset(x, originY + tickSize), 1.dp.toPx())
+                        val label = measuredDays[index]
+                        val left = (x - label.size.width / 2).coerceIn(0f, size.width - label.size.width)
+                        // Edge labels are shifted inwards: skip one that would still overlap its neighbour.
+                        if (left + label.size.width > freeRight) continue
+                        drawText(label, topLeft = Offset(left, originY + tickSize + gap))
+                        freeRight = left - gap
+                    }
+
+                    // Progress line, broken on days without applicable habits
+                    val stroke = 2.dp.toPx()
+                    var line: Path? = null
+                    progress.forEachIndexed { index, value ->
+                        if (value == null) {
+                            line?.let { drawPath(it, lineColor, style = Stroke(stroke, cap = StrokeCap.Round)) }
+                            line = null
+                            return@forEachIndexed
+                        }
+                        val point = Offset(xOf(index), yOf(value))
+                        line = (line ?: Path().apply { moveTo(point.x, point.y) }).apply {
+                            lineTo(point.x, point.y)
+                        }
+                        drawCircle(lineColor, radius = stroke * 1.25f, center = point)
+                    }
+                    line?.let { drawPath(it, lineColor, style = Stroke(stroke, cap = StrokeCap.Round)) }
+
+                    // Check-in lines, broken on days without answers
+                    fun drawScale(values: List<Int?>, color: Color, dashes: FloatArray) {
+                        val style = Stroke(stroke, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(dashes))
+                        var scaleLine: Path? = null
+                        values.forEachIndexed { index, value ->
+                            if (value == null) {
+                                scaleLine?.let { drawPath(it, color, style = style) }
+                                scaleLine = null
+                                return@forEachIndexed
+                            }
+                            val point = Offset(xOf(index), yOf(scaleValue(value)))
+                            scaleLine = (scaleLine ?: Path().apply { moveTo(point.x, point.y) }).apply {
+                                lineTo(point.x, point.y)
+                            }
+                            drawCircle(color, radius = stroke * 1.25f, center = point)
+                        }
+                        scaleLine?.let { drawPath(it, color, style = style) }
+                    }
+                    if (hasCheckIns) {
+                        drawScale(moods, moodColor, floatArrayOf(stroke * 4, stroke * 2))
+                        drawScale(sleeps, sleepColor, floatArrayOf(stroke, stroke * 2))
+                    }
+                }
+            }
         }
     }
 }
