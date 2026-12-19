@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -175,7 +174,6 @@ private fun ProgressGraph(
     val labelColor = colorScheme.onSurfaceVariant
     val lineColor = colorScheme.primary
     // Contrast of at least 3:1 to the surface (WCAG 1.4.11)
-    // The lines differ by dashes as well (WCAG 1.4.1)
     val isDark = colorScheme.surface.luminance() < 0.5f
     val moodColor = if (isDark) Color(0xFFFFA726) else Color(0xFFEF6C00)
     val sleepColor = if (isDark) Color(0xFF26A69A) else Color(0xFF00695C)
@@ -286,7 +284,7 @@ private fun ProgressGraph(
                 ),
             )
             drawText(
-                textMeasurer.measure(completionTitle, titleStyle),
+                textMeasurer.measure(completionTitle, titleStyle.copy(color = lineColor)),
                 topLeft = Offset(originX + gap * 2, 0f),
             )
             // Legend of the check-in lines next to the right arrow tip, in the colors of the lines
@@ -333,47 +331,62 @@ private fun ProgressGraph(
                         freeRight = left - gap
                     }
 
-                    // Progress line, broken on days without applicable habits
+                    // Lines are smooth curves through the points of the days: days without a value
+                    // (no applicable habits, no check-in answers) are bridged to the next point.
+                    // The check-in lines are shifted up and down, not to hide each other
+                    // (and the progress line) on the same values.
                     val stroke = 2.dp.toPx()
-                    var line: Path? = null
-                    progress.forEachIndexed { index, value ->
-                        if (value == null) {
-                            line?.let { drawPath(it, lineColor, style = Stroke(stroke, cap = StrokeCap.Round)) }
-                            line = null
-                            return@forEachIndexed
+                    val shift = 2.dp.toPx()
+                    fun drawSeries(values: List<Float?>, color: Color, offsetY: Float = 0f) {
+                        val points = values.mapIndexedNotNull { index, value ->
+                            value?.let { Offset(xOf(index), yOf(it) + offsetY) }
                         }
-                        val point = Offset(xOf(index), yOf(value))
-                        line = (line ?: Path().apply { moveTo(point.x, point.y) }).apply {
-                            lineTo(point.x, point.y)
+                        if (points.size > 1) {
+                            drawPath(smoothPath(points), color, style = Stroke(stroke, cap = StrokeCap.Round))
                         }
-                        drawCircle(lineColor, radius = stroke * 1.25f, center = point)
+                        points.forEach { drawCircle(color, radius = stroke * 1.25f, center = it) }
                     }
-                    line?.let { drawPath(it, lineColor, style = Stroke(stroke, cap = StrokeCap.Round)) }
 
-                    // Check-in lines, broken on days without answers
-                    fun drawScale(values: List<Int?>, color: Color, dashes: FloatArray) {
-                        val style = Stroke(stroke, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(dashes))
-                        var scaleLine: Path? = null
-                        values.forEachIndexed { index, value ->
-                            if (value == null) {
-                                scaleLine?.let { drawPath(it, color, style = style) }
-                                scaleLine = null
-                                return@forEachIndexed
-                            }
-                            val point = Offset(xOf(index), yOf(scaleValue(value)))
-                            scaleLine = (scaleLine ?: Path().apply { moveTo(point.x, point.y) }).apply {
-                                lineTo(point.x, point.y)
-                            }
-                            drawCircle(color, radius = stroke * 1.25f, center = point)
-                        }
-                        scaleLine?.let { drawPath(it, color, style = style) }
-                    }
+                    drawSeries(progress, lineColor)
                     if (hasCheckIns) {
-                        drawScale(moods, moodColor, floatArrayOf(stroke * 4, stroke * 2))
-                        drawScale(sleeps, sleepColor, floatArrayOf(stroke, stroke * 2))
+                        drawSeries(moods.map { it?.let(::scaleValue) }, moodColor, -shift)
+                        drawSeries(sleeps.map { it?.let(::scaleValue) }, sleepColor, shift)
                     }
                 }
             }
+        }
+    }
+}
+
+/*
+ * Smooth curve through the [points] (ordered by x), as a monotone cubic spline (Fritsch–Butland):
+ * it does not overshoot the points, so it stays within the 0 .. 100% of the graph
+ * and is flat on its peaks.
+ */
+private fun smoothPath(points: List<Offset>): Path {
+    val slopes = points.zipWithNext { a, b -> (b.y - a.y) / (b.x - a.x) }
+    val tangents = points.indices.map { index ->
+        when (index) {
+            0 -> slopes.first()
+            points.lastIndex -> slopes.last()
+            else -> {
+                val before = slopes[index - 1]
+                val after = slopes[index]
+                if (before * after <= 0f) 0f else 2 * before * after / (before + after)
+            }
+        }
+    }
+    return Path().apply {
+        moveTo(points.first().x, points.first().y)
+        for (index in 0 until points.lastIndex) {
+            val from = points[index]
+            val to = points[index + 1]
+            val third = (to.x - from.x) / 3
+            cubicTo(
+                from.x + third, from.y + tangents[index] * third,
+                to.x - third, to.y - tangents[index + 1] * third,
+                to.x, to.y,
+            )
         }
     }
 }
